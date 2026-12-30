@@ -1,314 +1,530 @@
-\documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.72in,columnsep=0.25in]{geometry}
-\usepackage{times}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath,amssymb}
-\usepackage{multirow}
-\usepackage{xcolor}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[font=small,labelfont=bf]{caption}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
-\usepackage{url}
-\urlstyle{rm}
-\setlength{\parskip}{2pt}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
-\renewcommand{\arraystretch}{0.96}
+\documentclass[11pt]{article}
 
-\title{\textbf{When Is Visual Verification Worth Its Cost? An Empirical Study of PPE Compliance Recognition}}
-\author{Jianqiu Zheng}
-\date{Technical Report / Research Preprint --- December 2026}
-\hypersetup{pdftitle={When Is Visual Verification Worth Its Cost? An Empirical Study of PPE Compliance Recognition},pdfauthor={Jianqiu Zheng},pdfsubject={Technical Report / Research Preprint},pdfkeywords={human-object interaction, PPE compliance, construction safety, vision-language inference, selective verification}}
+% --- Scholarly Single-Column Layout & Warm Academic Typography ---
+\usepackage[margin=0.95in,top=0.90in,bottom=0.90in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\linespread{1.07}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font={small},labelfont={bf},skip=7pt]{caption}
+\usepackage{url}
+
+% --- Restrained Palette Harmonized with Figures ---
+\definecolor{SlateInk}{HTML}{1A2332}
+\definecolor{Cerulean}{HTML}{2C5978}
+\definecolor{JadeDark}{HTML}{1D756A}
+\definecolor{MutedGray}{HTML}{5A6678}
+\definecolor{RuleGray}{HTML}{D4DCE6}
+\definecolor{TintSurface}{HTML}{F8F9FB}
+\definecolor{TintJade}{HTML}{ECF8F6}
+\definecolor{TintCoral}{HTML}{FDF2EF}
+
+\usepackage[colorlinks=true,linkcolor=Cerulean,citecolor=Cerulean,urlcolor=Cerulean]{hyperref}
+\hypersetup{
+  pdftitle={When Is Visual Verification Worth Its Cost? An Empirical Study of PPE Compliance Recognition},
+  pdfauthor={Jianqiu Zheng},
+  pdfkeywords={human-object interaction, PPE compliance, construction safety, vision-language verification, domain adaptation, selective inference}
+}
+
+% --- Classic Scholarly Section Headings ---
+\titleformat{\section}
+  {\Large\bfseries\color{SlateInk}}
+  {\color{Cerulean}\thesection}
+  {0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{7pt plus 2pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{SlateInk}}
+  {\color{Cerulean}\thesubsection}
+  {0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 2pt}{5pt plus 1pt}
+
+\titleformat{\paragraph}[runin]
+  {\normalsize\bfseries\color{SlateInk}}
+  {}{0pt}{}[.\;\;]
+\titlespacing*{\paragraph}{0pt}{8pt plus 2pt minus 1pt}{0pt}
+
+% --- Subtle Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\itshape\color{MutedGray}When Is Visual Verification Worth Its Cost?}
+\fancyhead[R]{\small\color{MutedGray}\thepage}
+
+% --- Comfortable Reading Spacing ---
+\raggedbottom
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\setlength{\floatsep}{14pt plus 3pt minus 2pt}
+\setlength{\intextsep}{14pt plus 3pt minus 2pt}
+\renewcommand{\arraystretch}{1.18}
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt,parsep=0pt}
+
+% --- Semantic Notation ---
+\newcommand{\cls}[1]{\texttt{\small #1}}
+\newcommand{\rel}[1]{\texttt{\small #1}}
+\newcommand{\best}[1]{\textbf{\color{JadeDark}#1}}
 
 \begin{document}
-\maketitle
+
+% --- Classic Centered Academic Title Block ---
+\begin{center}
+  {\LARGE\bfseries\color{SlateInk}
+  When Is Visual Verification Worth Its Cost?\\[4pt]
+  An Empirical Study of PPE Compliance Recognition\par}
+  \vspace{14pt}
+  {\large\color{SlateInk}Jianqiu Zheng\par}
+  \vspace{4pt}
+  {\normalsize\color{MutedGray}December 2026\par}
+  \vspace{3pt}
+  {\small\color{MutedGray}\href{https://github.com/AlanAkillove/hoi-compliance}{https://github.com/AlanAkillove/hoi-compliance}\par}
+\end{center}
 \thispagestyle{empty}
 
-\begin{abstract}
-Construction safety monitoring requires recognizing whether workers wear personal protective equipment (PPE) and localizing the corresponding person--equipment relations. We study when vision--language verification is actually worth its inference cost for this task. Using two public PPE datasets harmonized into a derived four-relation compliance benchmark, we first diagnose the main error sources: cross-domain detection degrades sharply on the violation class \emph{not wear helmet} (AP50 drops from 0.629 to 0.301), and a classification Oracle indicates that state errors and missing equipment candidates dominate over person--equipment pairing errors. We then ask whether frozen CLIP crop probes provide useful information beyond the detector. A cross-fitted dual-probe Learned State Fusion (LSF) post-processor improves validation macro F1 from 0.8190 to 0.8549 but raises test macro F1 only from 0.7358 to 0.7390 (+0.32 pt; paired bootstrap 95\% CI $[-0.0215, 0.0266]$), close to a simple detector threshold adjustment (0.7384 at threshold 0.20). Finally, we study how to obtain visual-verification benefits at lower cost. Because the fused score satisfies $s=c_{\mathrm{det}}\max(p,1-p)\le c_{\mathrm{det}}$, candidates with $c_{\mathrm{det}}<0.25$ can never pass the 0.25 relation threshold and need no CLIP call. An interval policy (discard below 0.25, verify $[0.25,0.6)$, keep direct predictions above 0.6) calls CLIP for 129/474 test candidates (27.2\%, 72.8\% fewer than full LSF) with identical macro F1 0.7390 and reduces measured mean end-to-end latency from 36.13\,ms (full LSF) to 21.03\,ms ($-41.8\%$) on one RTX 3090. We document all negative and boundary results, including low-label target selection and cross-domain calibration, to clarify when visual verification pays off.
-\end{abstract}
+\vspace{10pt}
+\begin{quote}
+  \noindent\textbf{Abstract.}\quad
+  Automated safety monitoring on construction sites requires recognizing fine-grained human--equipment compliance relations---such as whether each worker is wearing or not wearing a helmet or high-visibility vest---under domain shift and tight latency budgets. Because lightweight detectors already resolve most clear instances in under 9\,ms per image, a natural question arises: \emph{when does adding post-detection vision--language verification justify its computational cost?}
+  We first anchor the problem by reproducing two-stage general human--object interaction (HOI) detectors (UPT-R50 and PViC-R50) on HICO-DET, exposing pronounced sensitivity to small objects, occlusion, crowds, and detector confidence priors. Moving to construction compliance, we harmonize two public PPE datasets into a duplicate-audited four-relation benchmark and examine three facets of the problem: cross-domain error bottlenecks, the marginal accuracy of frozen CLIP verification, and cost-aware candidate routing.
+  Under source-to-target transfer, overall mAP50 shifts only slightly (0.790 to 0.778), yet violation detection on \cls{no\_helmet} falls by half (0.629 to 0.301); error and Oracle analyses confirm that equipment coverage and state classification dominate over person--equipment pairing. Frozen CLIP ViT-B/32 crop embeddings carry strong semantic signal (0.932 macro F1 on ground-truth crops), and a 5-fold cross-fitted dual-probe \emph{Learned State Fusion} (LSF) model lifts validation macro F1 from 0.8190 to 0.8549 ($+3.59$\,pt). On the held-out test set, however, the gain narrows to $+0.33$\,pt (0.7358 to 0.7390; 95\% bootstrap CI $[-2.15, +2.66]$\,pt), comparable to a threshold adjustment on the detector alone.
+  Where visual verification yields a clear, reproducible advantage is in inference cost control. Because fused scores satisfy $s = c_{\mathrm{det}}\max(h_g, 1 - h_g) \le c_{\mathrm{det}}$, candidates below the evaluation threshold $\delta=0.25$ can never become valid matches and are pruned before cropping or CLIP encoding. Combining this lower bound with confident detector bypass ($c_{\mathrm{det}} \ge 0.60$) reduces test CLIP calls from 474 to 129 ($-72.8\%$) while preserving exact LSF predictions, lowering RTX~3090 latency from 36.13\,ms to 21.03\,ms ($-41.8\%$ mean, $-30.1\%$ P95, $-54.2\%$ P99).
+\end{quote}
+\vspace{6pt}
 
+% ==========================================================================
 \section{Introduction}
-Vision-based safety monitoring on construction sites often reduces to detecting workers and personal protective equipment (PPE), but compliance is a relation: a person is wearing or not wearing a helmet, and wearing or not wearing a high-visibility vest. This differs from generic human--object interaction (HOI) detection~\cite{chao2018hico,lin2014coco} in two important ways. First, construction equipment such as helmets and vests are outside the COCO vocabulary and HICO's 600 interaction classes. Second, violations are negative/absence states rather than positive actions; moreover, the ``not wearing'' classes in public PPE datasets mark visible uncovered head or torso regions, so a missing detection is not automatically a violation.
+\label{sec:intro}
 
-A practical deployment question follows: if a lightweight detector already produces most compliance decisions, when is an additional vision--language verification step worth its inference cost? Generic HOI detectors such as UPT~\cite{zhang2022upt} and PViC~\cite{zhang2023pvic} are accurate on HICO-DET, and CLIP~\cite{radford2021clip} offers strong crop-level visual semantics, yet running CLIP on every candidate multiplies latency. We study this question empirically around three research questions:
+Monitoring protective-equipment compliance in industrial settings sits naturally within \emph{human--object interaction} (HOI) understanding: a system must localize each worker, associate relevant equipment regions, and determine compliance states such as wearing or not wearing a safety helmet or high-visibility vest. Over the past several years, general HOI detection on benchmarks like HICO-DET~\cite{chao2018hico} has progressed rapidly through unary--pairwise Transformer architectures~\cite{zhang2022upt,zhang2023pvic} and vision--language alignment~\cite{liao2022genvlkt,ning2023hoiclip}. Yet deploying these ideas to construction-site compliance departs from canonical HOI benchmarks in three practical ways.
 
-\begin{itemize}
-\item \textbf{RQ1}: What are the main error sources of PPE compliance recognition under domain shift?
-\item \textbf{RQ2}: Can a frozen vision--language model provide useful state information beyond the detector?
-\item \textbf{RQ3}: How can visual-verification benefits be obtained at lower computational cost?
-\end{itemize}
+First, domain-specific protective gear---hard hats, reflective vests, goggles, and harnesses---falls largely outside the 80 COCO object classes~\cite{lin2014coco} and the 600 interaction triplets of HICO-DET. Second, safety violations represent \emph{negative wearing states} rather than positive physical actions. In public PPE corpora~\cite{francesco_dataset,vincent_dataset}, labels such as \cls{no\_helmet} and \cls{no\_vest} mark visibly uncovered head or torso regions; a missing detection caused by occlusion or truncation does not by itself signify a violation. Third, real-time monitoring faces tight compute budgets. A compact single-stage detector resolves most clear workers in under 9\,ms per frame, whereas invoking a vision--language encoder such as CLIP~\cite{radford2021clip} on every detected region multiplies end-to-end latency more than fourfold.
 
-Our findings are deliberately mixed and quantitative. On RQ1, cross-domain detection suffers a much larger degradation on the violation class not wear helmet'' than on overall mAP, and classification/coverage diagnostics show that person--equipment pairing is not the primary bottleneck. On RQ2, frozen CLIP crop probes are strong classifiers of isolated crops, and a cross-fitted dual-probe LSF improves validation relation macro F1 by 3.6 points, but the test improvement is only 0.32 points with a confidence interval crossing zero and is close to a simple detector threshold sweep. On RQ3, selective verification is clearly useful: an interval policy derived from the scoring-rule upper bound removes mathematically useless CLIP calls for candidates that can never pass the relation threshold, reduces test CLIP calls by 72.8\% relative to full LSF, preserves accuracy, and lowers measured mean latency by 41.8\%.
+These constraints raise a direct empirical question: \emph{once a lightweight domain detector is trained, when is post-detection vision--language verification worth its runtime cost?} To answer it systematically, we examine three linked aspects of the pipeline: (i)~how cross-domain shift alters failure modes across localization, state recognition, and person--equipment pairing; (ii)~whether a frozen CLIP verifier adds statistically reliable accuracy beyond a tuned detector baseline; and (iii)~how confidence-guided routing can retain full verification outputs while eliminating redundant vision--language passes.
 
-\noindent\textbf{Contributions.}
-(1) We construct a reproducible derived relation benchmark from two public PPE datasets, including geometric association, duplicate-aware evaluation, image-level bootstrap, and honest documentation of annotation semantics.
-(2) We provide an empirical diagnosis of cross-domain error sources, relation coverage, and classification/pairing Oracle bounds.
-(3) We analyze whether frozen CLIP crop probes add information beyond the detector through cross-fitting, feature/mechanism ablations, threshold baselines, and random-verification controls.
-(4) We propose an interval selective-verification policy with a mathematical justification, validate it on test and cross-domain data, and measure real end-to-end latency including an offline synthetic demo and verified result summaries. General HOI reproduction and broader exploratory studies are reported in the appendix and repository documentation.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/framework.pdf}
+  \caption{\textbf{Overview of the HOI-Compliance pipeline.} A five-class YOLOv8n detector proposes worker and equipment boxes, which are paired geometrically into four compliance relations. A pre-CLIP confidence gate then routes candidates before cropping or vision--language encoding: detections below 0.25 are provably pruned, uncertain candidates in $[0.25, 0.60)$ pass through frozen CLIP ViT-B/32 dual probes and cross-fitted Learned State Fusion (LSF), and high-confidence predictions ($\ge 0.60$) bypass CLIP directly.}
+  \label{fig:framework}
+\end{figure}
 
+Our experiments paint a clear and nuanced picture. Reproducing UPT-R50 and PViC-R50 on HICO-DET reveals structural failure modes---nearly ninefold recall collapse on small objects, sharp degradation under occlusion and crowds, and heavy dependence on detector confidence priors---that recur closely in construction scenes. When transferring a five-class detector across public PPE domains, overall mAP50 changes only modestly ($0.790 \to 0.778$), while \cls{no\_helmet} AP50 drops by half ($0.629 \to 0.301$); error decomposition and Oracle analyses show that missing equipment boxes and state confusion far outweigh pairing mistakes. Although frozen CLIP probes classify ground-truth crops with 0.932 macro F1 and cross-fitted dual-probe LSF raises validation macro F1 by $+3.59$\,pt ($0.8190 \to 0.8549$), the held-out test gain shrinks to $+0.33$\,pt (95\% CI $[-2.15, +2.66]$\,pt), nearly matched by adjusting the detector's score threshold alone.
+
+By contrast, selective candidate routing yields a substantial, consistent efficiency improvement. Exploiting the exact score upper bound $s \le c_{\mathrm{det}}$ of multiplicative state fusion, our interval policy prunes unmatchable candidates prior to cropping, cuts test CLIP calls by 72.8\% ($474 \to 129$), reproduces full-LSF predictions identically on both in-domain and cross-domain tests, and reduces measured RTX~3090 latency by 41.8\% in the mean and 54.2\% at the 99th percentile.
+
+In summary, this study makes four contributions:
+\begin{enumerate}
+  \item \textbf{Stratified HOI diagnostics and compliance benchmark.} We reproduce UPT-R50 and PViC-R50 on HICO-DET to quantify scale, occlusion, crowd, and score-prior bottlenecks, and harmonize two public PPE corpora into a duplicate-audited four-relation benchmark with image-cluster bootstrap uncertainty.
+  \item \textbf{Cross-domain shift and error decomposition.} We characterize asymmetric violation collapse under domain shift, compare target fine-tuning budgets and layer-freezing schedules, and separate localization, state, and pairing headroom via Oracle bounds.
+  \item \textbf{Cross-fitted vision--language fusion.} We design a duplicate-grouped 5-fold cross-fitted dual-probe LSF post-processor, isolating probe optimism, feature contributions, detector threshold controls, and target-domain calibration behavior.
+  \item \textbf{Score-bounded interval verification.} We derive a lossless pre-CLIP pruning criterion ($c_{\mathrm{det}} < \delta$), validate confidence-guided routing against matched-budget random controls, and benchmark full end-to-end GPU latency including P95/P99 tails.
+\end{enumerate}
+
+% ==========================================================================
 \section{Related Work}
-\paragraph{HOI detection.}
-Two-stage HOI detectors detect instances then classify pairs with relational context or Transformer layers, including SCG~\cite{zhang2021scg}, UPT~\cite{zhang2022upt}, and PViC~\cite{zhang2023pvic}; both use DETR-style detectors~\cite{carion2020detr}. Vision--language HOI methods such as GEN-VLKT~\cite{liao2022genvlkt} and HOICLIP~\cite{ning2023hoiclip} transfer CLIP semantics for zero-shot/open-vocabulary detection. We do not propose a new HOI architecture; instead we ask how much a generic detector and a frozen vision--language verifier contribute in a construction compliance setting.
+\label{sec:related}
 
-\paragraph{PPE and construction safety.}
-Computer vision for construction safety has studied safety harness and PPE detection~\cite{fang2018falls,nath2020deep}, usually as object detection. Public PPE datasets~\cite{francesco_dataset,vincent_dataset,hiennguyen_dataset} provide equipment boxes, not manual person--equipment relation annotations. We derive four compliance relations from existing region annotations and geometry, and explicitly name the result a \emph{derived relation benchmark}.
+\paragraph{Human--Object Interaction Detection}
+Contemporary HOI methods generally follow either one-stage set prediction or two-stage instance-then-pair reasoning built on DETR~\cite{carion2020detr}. Two-stage models such as SCG~\cite{zhang2021scg}, UPT~\cite{zhang2022upt}, and PViC~\cite{zhang2023pvic} refine unary human/object appearances alongside pairwise spatial context over detected proposals. To improve generalization to rare and unseen categories, vision--language frameworks including GEN-VLKT~\cite{liao2022genvlkt} and HOICLIP~\cite{ning2023hoiclip} transfer semantic structure from CLIP~\cite{radford2021clip}. Rather than introducing another closed-vocabulary HOI backbone, we investigate how much marginal utility a frozen vision--language verifier adds on top of a lightweight domain detector under realistic latency constraints.
 
-\paragraph{Transfer learning, calibration, and selective inference.}
-Transfer learning studies source-to-target adaptation under distribution shift~\cite{pan2010transfer}. We compare full and frozen fine-tuning across target fractions and frozen CLIP linear probes. Confidence calibration~\cite{guo2017calibration} and selective classification~\cite{geifman2017selective} study when a model can abstain or adjust confidence; cascaded detectors~\cite{viola2001rapid} and early-exit networks~\cite{teerapittayanon2016branchynet} allocate computation selectively. Cross-fitting/stacking~\cite{breiman1996stacked} motivates our grouped cross-fitted probe training. Our interval policy uses a simple score upper bound to discard candidates that cannot pass the evaluation threshold.
+\paragraph{Construction Safety and PPE Recognition}
+Visual PPE monitoring typically focuses on hard hats, vests, and harnesses~\cite{fang2018falls,nath2020deep}, most often cast as multi-class object detection. Public PPE datasets~\cite{francesco_dataset,vincent_dataset,hiennguyen_dataset} annotate worker and equipment boxes rather than explicit human-verified interaction tuples. We formalize a deterministic geometric pairing rule to evaluate relation-level compliance consistently across datasets, while auditing near-duplicates to prevent split leakage.
 
-\section{Problem Formulation and Benchmark}
-\subsection{Compliance relations and geometric association}
-A detector predicts person boxes and four equipment/state classes: helmet, no\_helmet, vest, and no\_vest. For an equipment box $g$ and person box $p$, we compute whether the center of $g$ lies inside $p$ and the fraction of equipment-box area intersecting $p$:
-\begin{equation}
-k(g,p) = \Big(\mathbf{1}_{\mathrm{in}}(g,p),\; \frac{\mathrm{inter}(g,p)}{\max(A(g),10^{-9})}\Big).
-\end{equation}
-The box is associated with $\arg\max\_p k(g,p)$ if center-inside is true or overlap fraction is at least 0.3; otherwise it is left unattached. Each attached pair receives a relation from the equipment class: helmet $\rightarrow$ wear\_helmet, no\_helmet $\rightarrow$ not\_wear\_helmet, vest $\rightarrow$ wear\_vest, no\_vest $\rightarrow$ not\_wear\_vest. Head and torso states form two disjoint groups.
+\paragraph{Domain Adaptation, Calibration, and Selective Inference}
+Transfer across camera viewpoints and lighting conditions is a recurring challenge in visual deployment~\cite{pan2010transfer}; we contrast full fine-tuning with partial backbone freezing across target budgets as well as active sample selection. Our verification pipeline draws on confidence calibration~\cite{guo2017calibration}, stacked cross-fitting~\cite{breiman1996stacked}, cascaded detection~\cite{viola2001rapid}, early-exit inference~\cite{teerapittayanon2016branchynet}, and selective classification~\cite{geifman2017selective}. Unlike purely empirical cascades, our lower routing cutoff follows directly from an exact algebraic upper bound on the fused score.
 
-\subsection{Datasets}
-Table~\ref{tab:datasets} lists the two construction datasets and derived relation pairs. The construction-safety dataset (Francesco) is the source; the second PPE dataset (Vincent) is the cross-domain target. A third dataset (Hiennguyen) contains six equipment classes without person/not wearing'' classes and is used only in the appendix for crop-level open-vocabulary classification. Dataset mirrors and upstream providers are cited individually; the original workspace did not record immutable dataset commit revisions, so users should record their own downloaded revision/checksum.
+% ==========================================================================
+\section{Problem Formulation and Evaluation Protocol}
+\label{sec:formulation}
+
+\subsection{Diagnostic Analysis of General HOI Detectors}
+\label{sec:hicodet}
+
+Before specializing to construction compliance, we reproduce two representative two-stage HOI detectors---UPT-R50~\cite{zhang2022upt} and PViC-R50~\cite{zhang2023pvic}---on HICO-DET \texttt{test2015} (9,546 valid images, 33,405 ground-truth pairs, 600 interaction classes, 11-point AP at $\mathrm{IoU} \ge 0.5$). As shown in Table~\ref{tab:hicodet}, our reproduced full, rare, and non-rare mAP figures match the published results closely.
 
 \begin{table}[t]
-\centering
-\caption{Datasets and derived four-relation pairs. Pair images contain at least one relation; raw counts include images without pairs. WH/NWH: wear/not-wear helmet; WV/NWV: wear/not-wear vest.}
-\label{tab:datasets}
-\small
-\setlength{\tabcolsep}{2.6pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llrrrrrr}
-\toprule
-Dataset & Split & Raw & Pair img. & Pairs & WH & NWH & WV/NWV \\
-\midrule
-\multirow{3}{*}{Francesco} & train & 997 & 958 & 3,896 & 2,012 & 88 & 1,061/735 \\
- & valid & 119 & 115 & 457 & 217 & 11 & 141/88 \\
- & test & 90 & 84 & 370 & 173 & 24 & 120/53 \\
-\midrule
-\multirow{3}{*}{Vincent} & train & 3,447 & 3,310 & 12,939 & 5,904 & 1,130 & 3,290/2,615 \\
- & valid & 164 & 160 & 644 & 296 & 57 & 159/132 \\
- & test & 101 & 97 & 381 & 182 & 35 & 86/78 \\
-\bottomrule
-\end{tabular}}
+  \centering
+  \caption{Reproduced HICO-DET \texttt{test2015} performance (11-point mAP, \%) alongside high-confidence false-positive class-confusion share ($\text{score}\ge 0.5$) and median per-class AP.}
+  \label{tab:hicodet}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & Full mAP & Rare mAP & Non-Rare mAP & FP Class Conf. & Median AP \\
+    \midrule
+    UPT-R50 (reproduced) & 31.78 & 26.24 & 33.44 & 56.7\% & 0.295 \\
+    \textcolor{MutedGray}{\quad Reference~\cite{zhang2022upt}} & \textcolor{MutedGray}{31.66} & \textcolor{MutedGray}{25.94} & \textcolor{MutedGray}{33.36} & \textcolor{MutedGray}{--} & \textcolor{MutedGray}{--} \\
+    \addlinespace[3pt]
+    PViC-R50 (reproduced) & \best{34.84} & \best{32.63} & \best{35.50} & 54.1\% & \best{0.332} \\
+    \textcolor{MutedGray}{\quad Reference~\cite{zhang2023pvic}} & \textcolor{MutedGray}{34.69} & \textcolor{MutedGray}{32.14} & \textcolor{MutedGray}{35.45} & \textcolor{MutedGray}{--} & \textcolor{MutedGray}{--} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\subsection{Evaluation protocol and duplicate awareness}
-Predictions with score $\ge \tau$ (default 0.25) are matched per image and state group against ground-truth pairs; a match requires person IoU and equipment IoU both at least 0.5. Predictions are matched greedily in descending score order, each GT pair at most once. A matched pair with the wrong relation contributes one FP to the predicted relation and one FN to the GT relation. We report per-relation precision/recall/F1, macro F1, and micro F1. Because candidate-level correctness (matching any GT pair without one-to-one assignment) differs from formal greedy TP, we keep the two statistics separate in the results JSON and text.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/hicodet_diagnostics.pdf}
+  \caption{\textbf{Stratified diagnostics of UPT-R50 and PViC-R50 on HICO-DET \texttt{test2015}.} \textbf{a}, GT-pair recall@0.5 across object scale and person occlusion, together with image-level mAP50 across crowd density; small-object recall drops by nearly 88\% relative to large objects. \textbf{b}, High-confidence false positives ($\text{score}\ge 0.5$) are led by interaction-class confusion, while 98 (UPT) and 85 (PViC) of the 600 classes lie below 0.1 AP. \textbf{c}, Sweeping UPT-R50's detection score-prior exponent $p$ demonstrates acute dependence on upstream detector confidence.}
+  \label{fig:hicodet}
+\end{figure}
 
-Strong near-duplicate test images are identified with 64-bit dHash and thumbnail correlation; clean test subsets remove flagged images (5/90 Francesco, 18/101 Vincent; Hiennguyen has 1 exact duplicate and 309/2,217 near-duplicate-contaminated images). Confidence intervals use image-level cluster bootstrap ($B{=}2{,}000$, seed 7).
+Breaking performance down across scene attributes in Figure~\ref{fig:hicodet} highlights three structural bottlenecks that transfer directly to industrial safety scenes. First, pair recall collapses on small objects---falling from 0.343 (UPT) and 0.384 (PViC) on large targets down to 0.043 and 0.047 on small ones---precisely the pixel scale typical of distant helmets. Person occlusion (0.316 to 0.220 on UPT) and multi-person crowds (image mAP50 dropping from 0.385 to 0.293 on UPT and 0.415 to 0.306 on PViC) impose further penalties. Second, over half of high-confidence false positives arise from assigning the wrong interaction label to an already well-localized pair (56.7\% for UPT, 54.1\% for PViC), accompanied by a heavy long tail where 98 and 85 of the 600 classes remain below 0.1 AP. Third, removing the object-detector confidence prior ($p=0$) drives UPT-R50 mAP down from 31.78 to 6.78 (Figure~\ref{fig:hicodet}c), underscoring how tightly downstream interaction heads remain coupled to detector proposal quality and calibration.
 
+These diagnostics motivate a pragmatic design for construction compliance: rather than adapting an out-of-vocabulary 600-class HOI head, we start from a compact domain-adapted detector and examine whether lightweight post-detection verification can resolve uncertain compliance states without forfeiting real-time throughput.
+
+\subsection{Compliance Relations and Dataset Harmonization}
+\label{sec:datasets}
+
+We consider a five-class detector predicting \cls{person} boxes alongside four equipment-state categories: \cls{helmet}, \cls{no\_helmet}, \cls{vest}, and \cls{no\_vest}. Each detected equipment box $g$ is paired with the person box $p$ maximizing the lexicographic key
+\begin{equation}
+  k(g, p) = \left(\mathbf{1}_{\mathrm{in}}(g, p),\; \frac{\mathrm{inter}(g, p)}{\max(A(g),\, 10^{-9})}\right),
+  \label{eq:assoc}
+\end{equation}
+where $\mathbf{1}_{\mathrm{in}}(g, p)$ indicates whether the center of $g$ lies inside $p$ and the second term measures the fraction of $g$'s area overlapping $p$. A box is attached to $\arg\max_p k(g, p)$ whenever its center falls inside $p$ or its overlap ratio is at least 0.3, and remains unattached otherwise. Attached pairs map directly to four relations across two disjoint state groups: \emph{head} (\rel{wear\_helmet}, \rel{not\_wear\_helmet}) and \emph{torso} (\rel{wear\_vest}, \rel{not\_wear\_vest}). Because the underlying annotations mark visibly uncovered regions as \cls{no\_helmet} or \cls{no\_vest}, negative relations correspond to observable non-wearing states rather than absent detections.
+
+We harmonize two public construction PPE datasets (Table~\ref{tab:datasets}): \textbf{Francesco}~\cite{francesco_dataset} as the source domain and \textbf{Vincent}~\cite{vincent_dataset} as the cross-domain target. A third six-class dataset (\textbf{Hiennguyen}~\cite{hiennguyen_dataset}), which lacks person boxes and non-wearing classes, is used solely for crop-level open-vocabulary classification in Appendix~\ref{app:open_vocab}.
+
+\begin{table}[t]
+  \centering
+  \caption{Harmonized PPE datasets and derived four-relation counts. \emph{Pair img.} denotes images containing at least one derived pair; WH/NWH and WV/NWV denote wearing/not-wearing helmet and vest.}
+  \label{tab:datasets}
+  \small
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Dataset & Split & Raw img. & Pair img. & Pairs & WH & NWH & WV & NWV \\
+    \midrule
+    \multirow{3}{*}{Francesco} & train & 997 & 958 & 3,896 & 2,012 & 88 & 1,061 & 735 \\
+     & valid & 119 & 115 & 457 & 217 & 11 & 141 & 88 \\
+     & test & 90 & 84 & 370 & 173 & 24 & 120 & 53 \\
+    \midrule
+    \multirow{3}{*}{Vincent} & train & 3,447 & 3,310 & 12,939 & 5,904 & 1,130 & 3,290 & 2,615 \\
+     & valid & 164 & 160 & 644 & 296 & 57 & 159 & 132 \\
+     & test & 101 & 97 & 381 & 182 & 35 & 86 & 78 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Evaluation Metrics and Near-Duplicate Auditing}
+Predicted relations with score $s \ge \delta$ (default $\delta = 0.25$) are matched greedily in descending score order per image and state group. A prediction matches a ground-truth pair if both person and equipment boxes satisfy $\mathrm{IoU} \ge 0.5$, prioritizing maximum $\min(\mathrm{IoU}_p, \mathrm{IoU}_g)$ under one-to-one assignment. A well-localized pair with the wrong compliance state counts as one false positive for the predicted relation and one false negative for the ground-truth relation. We report per-relation F1, four-class macro F1, and micro F1.
+
+Web-sourced safety datasets frequently contain near-duplicate frames across splits. Using 64-bit dHash and thumbnail correlation, we identify 279 strong near-duplicate pairs across Francesco and Vincent and also report duplicate-clean test results excluding flagged images (5/90 in Francesco, 18/101 in Vincent; Hiennguyen contains 1 exact and 309 near-duplicate test images out of 2,217). All confidence intervals are estimated via image-level cluster bootstrap ($B = 2{,}000$, seed 7) to preserve within-image correlation.
+
+% ==========================================================================
 \section{Method}
-\subsection{Detector-only and region-based baselines}
-The primary detector is YOLOv8n~\cite{jocher2023ultralytics} trained with five classes (person, helmet, no\_helmet, vest, no\_vest) at $640\times640$. A second variant detects three regions (person, head, torso) and classifies crops with frozen CLIP linear probes. Both use the same four-relation evaluation.
+\label{sec:method}
 
-\subsection{Frozen CLIP crop probes and Learned State Fusion}
-For each equipment/region box we extract a crop with 5\% padding and compute a frozen CLIP ViT-B/32 unit-norm embedding. Two binary probes are kept per state group: a GT-crop probe trained on GT equipment crops and a detected-crop probe trained on detected crops matched to GT equipment boxes (same group, IoU $\ge 0.5$). For each candidate, LSF builds a 13-d feature vector
-\begin{equation}
-\phi = [s_{\mathrm{dir}},\, c_{\mathrm{det}},\, p_{\mathrm{gt}},\, |p_{\mathrm{gt}}{-}0.5|,\, p_{\mathrm{det}},\, |p_{\mathrm{det}}{-}0.5|,\, z_1,\dots,z_7],
-\end{equation}
-where $s_{\mathrm{dir}}=+c_{\mathrm{det}}$ for the positive state and $-c_{\mathrm{det}}$ otherwise; the seven geometry features are relative center offsets, width/height ratios, area ratio, and equipment/person intersections. Group-wise class-balanced logistic fusion models output positive-state probability $h_g(\phi)$; the fused relation is positive if $h_g(\phi)\ge0.5$, with confidence
-\begin{equation}
-s = c_{\mathrm{det}}\cdot\max\big(h_g(\phi),\,1-h_g(\phi)\big).
-\end{equation}
-Missing/invalid crops fall back to $p=0.5$. Probes are cross-fitted over 5 folds grouped by near-duplicate/source images: probes trained on four folds generate out-of-fold probabilities for fusion training, and deployment probes are refit on all folds. Models and metadata serialize to JSON (no pickle).
+\subsection{Detection and Geometric Association}
+\label{sec:baselines}
 
-\subsection{Selective and interval visual verification}
-Full LSF verifies every candidate. The empirical selective policy verifies only $c_{\mathrm{det}}<0.6$ and keeps confident detector predictions. The threshold 0.6 is an exploratory operating point, not selected solely on validation (validation preserves accuracy down to 0.4; test was consulted during exploration; see Section~\ref{sec:rq3}). Because $1/2\le\max(p,1-p)\le1$, the fused score satisfies
-\begin{equation}
-s=c_{\mathrm{det}}\max(p,1-p)\le c_{\mathrm{det}}.
-\end{equation}
-Hence a candidate with $c_{\mathrm{det}}<\delta$ cannot pass a relation threshold $\delta$ (default 0.25) regardless of CLIP output. The \emph{interval policy} therefore (i) discards $c_{\mathrm{det}}<0.25$ with score 0 and no CLIP call, (ii) verifies $0.25\le c_{\mathrm{det}}<0.6$, and (iii) keeps direct predictions for $c_{\mathrm{det}}\ge0.6$. The derivation is exact for this fixed score rule and threshold; changing threshold/scoring requires recomputing the lower bound.
+Our base model is a five-class YOLOv8n detector~\cite{jocher2023ultralytics} trained at $640 \times 640$ resolution and paired via Eq.~\eqref{eq:assoc}. To test whether decoupling localization from state classification improves transfer, we also evaluate a modular three-region YOLOv8n baseline (\cls{person}, \cls{head}, \cls{torso}) whose equipment crops are classified entirely by frozen CLIP linear probes under the same four-relation metric.
 
+\subsection{Cross-Fitted Learned State Fusion}
+\label{sec:lsf}
+
+Given an equipment candidate proposed by the frozen five-class detector, we extract a 5\%-padded crop and encode it with a frozen CLIP ViT-B/32 visual backbone~\cite{radford2021clip} into a unit-normalized 512-dimensional vector. For each state group $g \in \{\text{head}, \text{torso}\}$, we fit two L2-regularized binary linear probes ($C = 0.03$): a \emph{GT-crop probe} trained on ground-truth equipment regions, and a \emph{detected-crop probe} trained on detector crops matched to ground truth ($\mathrm{IoU} \ge 0.5$) so the verifier adapts to detector box jitter. Invalid or degenerate crops default to a neutral probability of 0.5.
+
+Each candidate is then represented by a 13-dimensional feature vector combining detector confidence, dual-probe posteriors, and relative person--equipment geometry:
+\begin{equation}
+  \phi = \big[s_{\mathrm{dir}},\; c_{\mathrm{det}},\; p_{\mathrm{gt}},\; |p_{\mathrm{gt}} - 0.5|,\; p_{\mathrm{det}},\; |p_{\mathrm{det}} - 0.5|,\; z_1, \dots, z_7\big],
+  \label{eq:features}
+\end{equation}
+where $s_{\mathrm{dir}} = +c_{\mathrm{det}}$ if the detector predicts a positive wearing state (\rel{wear\_*}) and $-c_{\mathrm{det}}$ otherwise, $c_{\mathrm{det}}$ is detector confidence, $(p_{\mathrm{gt}}, p_{\mathrm{det}})$ are the dual probe probabilities paired with their certainty margins, and $z_1, \dots, z_7$ capture relative center offsets, width/height ratios, area ratio, and equipment/person overlap ratios. A group-wise class-balanced logistic regression model ($C = 0.5$) maps $\phi$ to a positive-state probability $h_g(\phi)$. The fused prediction selects the positive relation if $h_g(\phi) \ge 0.5$ and the negative relation otherwise, with fused score
+\begin{equation}
+  s = c_{\mathrm{det}} \cdot \max\!\big(h_g(\phi),\; 1 - h_g(\phi)\big).
+  \label{eq:fused_score}
+\end{equation}
+
+\paragraph{Duplicate-Grouped Cross-Fitting}
+Fitting the CLIP probes and the fusion classifier on the same training crops causes severe in-sample optimism: the fusion model over-trusts probe outputs that appear artificially accurate during training. Following stacked generalization~\cite{breiman1996stacked}, we group training images together with any detected near-duplicates into $K = 5$ disjoint folds (Figure~\ref{fig:lsf}, top). Each fold receives out-of-fold (OOF) probe probabilities from models trained on the remaining four folds, and the fusion classifier $h_g$ is trained strictly on these OOF features before the final deployment probes are refit on all training data.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/lsf_pipeline.pdf}
+  \caption{\textbf{Cross-fitted Learned State Fusion and score-bounded interval routing.} \textbf{Top:} Training images and near-duplicate clusters are split into 5 folds so fusion models learn from out-of-fold (OOF) probe outputs rather than optimistic in-sample predictions. \textbf{Left:} Routing executes prior to cropping or CLIP encoding; the feasible score wedge $0.5\,c_{\mathrm{det}} \le s \le c_{\mathrm{det}}$ demonstrates why candidates with $c_{\mathrm{det}} < \delta = 0.25$ can never reach the evaluation threshold (zero TP loss). \textbf{Center--Right:} Only uncertain candidates in $[0.25, 0.60)$ enter CLIP ViT-B/32 and 13-d logistic fusion, whereas high-confidence predictions ($\ge 0.60$) bypass CLIP directly.}
+  \label{fig:lsf}
+\end{figure}
+
+\subsection{Score-Bounded Interval Verification}
+\label{sec:interval}
+
+Applying LSF to every candidate incurs a CLIP forward pass even on detections that are already nearly certain or too weak to survive thresholding. A natural selective policy verifies only uncertain detections ($c_{\mathrm{det}} < \tau$) and keeps direct detector predictions whenever $c_{\mathrm{det}} \ge \tau$.
+
+We tighten this selective rule with an exact lower cutoff derived from Eq.~\eqref{eq:fused_score}. Since $h_g(\phi) \in [0, 1]$, we have $\frac{1}{2} \le \max(h_g(\phi), 1 - h_g(\phi)) \le 1$, which confines the fused score to the wedge
+\begin{equation}
+  \frac{1}{2}\,c_{\mathrm{det}} \;\le\; s = c_{\mathrm{det}} \cdot \max\!\big(h_g(\phi),\; 1 - h_g(\phi)\big) \;\le\; c_{\mathrm{det}}.
+  \label{eq:score_bound}
+\end{equation}
+Any candidate with $c_{\mathrm{det}} < \delta$ is therefore mathematically incapable of reaching the relation evaluation threshold $\delta$ regardless of what CLIP predicts (Figure~\ref{fig:lsf}, bottom-left). Partitioning candidates \emph{prior to cropping or CLIP encoding} gives our three-zone \textbf{interval selective policy}:
+\begin{enumerate}
+  \item \textbf{Lossless prune} ($c_{\mathrm{det}} < \delta$): assign $s = 0$ immediately with zero CLIP calls.
+  \item \textbf{Visual verify} ($\delta \le c_{\mathrm{det}} < \tau$): crop, encode with CLIP ViT-B/32, and fuse via LSF.
+  \item \textbf{Direct bypass} ($c_{\mathrm{det}} \ge \tau$): retain the detector's relation label and confidence directly.
+\end{enumerate}
+At our default threshold $\delta = 0.25$ and upper cutoff $\tau = 0.60$, pruning candidates below 0.25 is algebraically lossless for Eq.~\eqref{eq:fused_score}; if a different threshold $\delta$ or non-multiplicative fusion score is used, the lower cutoff adjusts accordingly.
+
+% ==========================================================================
 \section{Experiments}
-\subsection{Setup}
-Construction detection uses YOLOv8n at $640\times640$; Francesco baseline trains 40 epochs (batch 16, seed 0). Cross-domain variants use target fractions 10\%/25\%/100\%, full or frozen-first-10-layer training, and 10/20 epochs. LSF uses frozen Francesco detector and frozen CLIP ViT-B/32 (probe $C{=}0.03$, fusion $C{=}0.5$, 5 folds). Relation metrics use threshold 0.25. Efficiency is measured on one NVIDIA RTX 3090, fp32, batch size 1, on 84 Francesco test images with 1 warm-up + 8 repeats (672 per-image samples), CUDA synchronization per image, covering decoding, preprocessing, YOLO, parsing, geometry, cropping, CLIP preprocessing/H2D/forward/transfer, probes/fusion, and post-processing. All reported values come from the repository's machine-readable result summaries.
+\label{sec:experiments}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/framework.pdf}
-\caption{Overall framework. CLIP is used only in the post-detection verification path and never inside the YOLOv8n detector.}
-\label{fig:framework}
-\end{figure*}
+\subsection{Experimental Setup}
+\label{sec:setup}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/lsf\_pipeline.pdf}
-\caption{Learned State Fusion and interval verification. The confidence decision is made before CLIP encoding; candidates with $c_{\mathrm{det}}<0.25$ are discarded because they cannot pass the score threshold.}
-\label{fig:lsf}
-\end{figure*}
+The five-class YOLOv8n source detector trains on Francesco for 40 epochs ($640 \times 640$, batch size 16, seed 0). For cross-domain transfer to Vincent, we initialize from the Francesco weights (alongside a COCO-initialized 10\% control) and vary target label fractions ($10\%, 25\%, 100\%$) under both full fine-tuning and partial backbone freezing (first 10 layers frozen, 10--20 epochs). LSF operates on the frozen Francesco detector and frozen CLIP ViT-B/32 encoder with probe $C = 0.03$, fusion $C = 0.5$, 5-fold cross-fitting, and evaluation threshold $\delta = 0.25$.
 
-\subsection{RQ1: Error sources under domain shift}
-Table~\ref{tab:detection} and Figure~\ref{fig:crossdomain} show that the source detector degrades on Vincent, especially on the violation class: mAP50 0.778 and no\_helmet AP50 0.301. Frozen-10 fine-tuning with 10\% target data raises no\_helmet AP50 to 0.634 and mAP50 to 0.808, outperforming full fine-tuning at 10\% (0.528/0.786) and even 25\% frozen-10 (0.556/0.800) on no\_helmet AP50. Full target fine-tuning reaches mAP50 0.887 and no\_helmet AP50 0.886; clean-test results follow the same trend.
+End-to-end runtime is measured on a single NVIDIA RTX~3090 (FP32, batch size 1) across all 84 Francesco test images with one warm-up pass and eight timed repeats (672 per-image observations) under per-image CUDA synchronization. Wall-clock timing includes JPEG decoding, detector preprocessing, forward pass, NMS, geometric association, cropping, CLIP preprocessing, host--device transfers, CLIP forward pass, probe/fusion scoring, and relation post-processing.
+
+\subsection{Cross-Domain Shift and Error Decomposition}
+\label{sec:shift}
+
+Table~\ref{tab:detection} and Figure~\ref{fig:crossdomain}a compare five-class detection across Francesco and Vincent. Under zero-shot transfer, overall mAP50 declines only marginally from 0.790 to 0.778, yet violation detection on \cls{no\_helmet} drops by more than half ($0.629 \to 0.301$). Fine-tuning on just 10\% of target images while freezing the first 10 layers recovers \cls{no\_helmet} AP50 to 0.634 and lifts overall mAP50 to 0.808, outperforming 10\% full fine-tuning (0.528 / 0.786), COCO-initialized 10\% training (0.650 / 0.722), and 25\% frozen-10 adaptation (0.556 / 0.800). Full target fine-tuning eliminates the shift altogether (0.887 mAP50 and 0.886 \cls{no\_helmet} AP50), with duplicate-clean splits preserving the same ranking.
 
 \begin{table}[t]
-\centering
-\caption{Construction detection on Vincent test (mAP50 / mAP50--95 / no\_helmet AP50). Clean subset uses 85/83 images for Francesco/Vincent.}
-\label{tab:detection}
-\small
-\setlength{\tabcolsep}{2.2pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrr}
-\toprule
-Setting & Orig. mAP50 & Orig. mAP50--95 & NWH AP50 \\
-\midrule
-Francesco baseline & 0.790 & 0.426 & 0.629 \\
-Vincent zero-shot & 0.778 & 0.471 & 0.301 \\
-+10\% full FT & 0.786 & 0.393 & 0.528 \\
-+10\% frozen-10 & 0.808 & 0.413 & 0.634 \\
-+25\% full FT & 0.792 & 0.431 & 0.548 \\
-+25\% frozen-10 & 0.800 & 0.413 & 0.556 \\
-Full target FT & 0.887 & 0.490 & 0.886 \\
-Full target frozen-10 & 0.879 & 0.494 & 0.856 \\
-COCO-init 10\% FT & 0.722 & 0.345 & 0.650 \\
-\midrule
-Clean Vincent zero-shot & 0.814 & 0.497 & 0.436 \\
-Clean Vincent full FT & 0.880 & 0.490 & 0.882 \\
-Clean Vincent frozen-10 & 0.878 & 0.504 & 0.881 \\
-\bottomrule
-\end{tabular}}
+  \centering
+  \caption{Five-class YOLOv8n detection on Francesco baseline and Vincent cross-domain test. Clean splits exclude near-duplicate test images (85 Francesco / 83 Vincent).}
+  \label{tab:detection}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Setting & mAP50 & mAP50--95 & \cls{no\_helmet} AP50 \\
+    \midrule
+    Francesco source baseline & 0.790 & 0.426 & 0.629 \\
+    \rowcolor{TintCoral} Vincent zero-shot & 0.778 & 0.471 & 0.301 \\
+    +10\% target, full fine-tune & 0.786 & 0.393 & 0.528 \\
+    \rowcolor{TintJade} +10\% target, frozen-10 & \best{0.808} & 0.413 & \best{0.634} \\
+    +25\% target, full fine-tune & 0.792 & 0.431 & 0.548 \\
+    +25\% target, frozen-10 & 0.800 & 0.413 & 0.556 \\
+    Full target, frozen-10 & 0.879 & \best{0.494} & 0.856 \\
+    Full target, full fine-tune & \best{0.887} & 0.490 & \best{0.886} \\
+    COCO-init +10\% fine-tune & 0.722 & 0.345 & 0.650 \\
+    \midrule
+    Clean Vincent zero-shot & 0.814 & 0.497 & 0.436 \\
+    Clean Vincent full fine-tune & 0.880 & 0.490 & 0.882 \\
+    Clean Vincent frozen-10 & 0.878 & 0.504 & 0.881 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.88\textwidth]{figures/cross\_domain\_adaptation.pdf}
-\caption{Cross-domain detection on Vincent test under target data fractions and freezing strategies. The violation class shows substantially larger domain shift than overall mAP50.}
-\label{fig:crossdomain}
-\end{figure*}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/cross_domain_adaptation.pdf}
+  \caption{\textbf{Cross-domain violation shift, error taxonomy, and Oracle headroom.} \textbf{a}, Dumbbell comparison on Vincent test contrasting 5-class mAP50 (diamonds) against \cls{no\_helmet} AP50 (circles): zero-shot transfer opens a large violation gap that +10\% frozen-10 halves and full fine-tuning closes. \textbf{b}, Top: direct relation failures on Francesco are driven by equipment misses and state errors rather than pairing mistakes. Bottom: Oracle bounds on Francesco test confirm that equipment coverage and state classification dominate over pairing.}
+  \label{fig:crossdomain}
+\end{figure}
 
-Error decomposition on Francesco valid/test (457/370 GT pairs): direct five-class errors are dominated by equipment box misses/localization (4.6\%/6.8\% of GT pairs) and state confusion (2.8\%/3.2\%), while person miss (1.1\%/2.2\%) and pairing errors (0.4\%/0.8\%) are small. A classification Oracle improves macro F1 by +5.9 pt (valid) and +4.0 pt (test); a pairing Oracle changes valid macro F1 by only +0.23 pt and test by +1.69 pt (GT derived by geometry). The three-region + CLIP pipeline underperforms direct five-class detection end-to-end on Francesco test (macro/micro/nwh F1 0.679/0.776/0.462 vs 0.736/0.802/0.615) and on zero-shot Vincent (0.696/0.795/0.339 vs 0.716/0.803/0.407), while an Oracle GT-crop classifier reaches 0.951 accuracy / 0.932 macro F1. Thus relation recognition is limited less by crop classification capacity than by candidate coverage/state boxes and domain shift.
+To pinpoint where relation errors originate, Figure~\ref{fig:crossdomain}b decomposes end-to-end failures on Francesco valid (457 pairs) and test (370 pairs). Missing or mis-localized equipment boxes account for 4.6\% and 6.8\% of ground-truth pairs and state confusion accounts for 2.8\% and 3.2\%, whereas missed persons (1.1\% / 2.2\%) and pairing errors (0.4\% / 0.8\%) are infrequent. Oracle substitutions on fixed detector boxes reinforce this finding: an ideal state classifier lifts test macro F1 by $+4.00$\,pt ($+5.9$\,pt on valid), compared with $+1.69$\,pt ($+0.23$\,pt on valid) for an ideal pairing Oracle. Moreover, decoupling localization and state classification via a three-region detector (\cls{person}, \cls{head}, \cls{torso}) followed by a CLIP classifier underperforms direct five-class detection end-to-end on both Francesco test (macro / micro / \rel{nwh} F1: 0.679 / 0.776 / 0.462 vs.\ 0.736 / 0.802 / 0.615) and zero-shot Vincent (0.696 / 0.795 / 0.339 vs.\ 0.716 / 0.803 / 0.407), even though the same CLIP probe achieves 0.951 accuracy and 0.932 macro F1 on ground-truth crops (where 54/370 test pairs, including 14/24 \rel{not\_wear\_helmet} instances, go unmatched by the three-region proposals). Thus, equipment-box recall and state representation—not geometric pairing—govern compliance recognition accuracy.
 
-\subsection{RQ2: Does visual verification add useful state information?}
-Table~\ref{tab:lsf} reports cross-fitted LSF. Validation macro F1 improves from 0.8190 to 0.8549, but test improves only from 0.7358 to 0.7390 (+0.32 pt), and clean test from 0.7372 to 0.7405. Paired test bootstrap gives macro F1 difference +0.0033 [$-0.0215$, 0.0266]; micro +0.0005 [$-0.0114$, 0.0117]; not\_wear\_helmet +0.0188 [$-0.0641$, 0.0989]. All intervals cross zero. Some test configurations were inspected during exploration, and cross-fitting covers the two CLIP probes rather than the full detector--fusion pipeline.
+\subsection{Marginal Accuracy of Vision--Language Verification}
+\label{sec:lsf_results}
+
+Table~\ref{tab:lsf} compares cross-fitted dual-probe LSF against the direct five-class detector. On Francesco validation, LSF raises macro F1 by $+3.59$\,pt ($0.8190 \to 0.8549$), driven largely by a jump in \rel{not\_wear\_helmet} F1 from 0.667 to 0.800. On the held-out test set, however, the improvement narrows to $+0.33$\,pt ($0.7358 \to 0.7390$, exact $+0.00328$), matching the duplicate-clean subset ($0.7372 \to 0.7405$). Paired image-cluster bootstrap ($B = 2{,}000$) produces 95\% confidence intervals that all span zero (Figure~\ref{fig:latency}a): $+0.33$\,pt $[-2.15, +2.66]$ for macro F1, $+0.05$\,pt $[-1.14, +1.17]$ for micro F1, and $+1.88$\,pt $[-6.41, +9.89]$ for \rel{not\_wear\_helmet} F1.
 
 \begin{table}[t]
-\centering
-\caption{LSF relation results (macro F1 / micro F1 / no-helmet F1, threshold 0.25).}
-\label{tab:lsf}
-\small
-\setlength{\tabcolsep}{2.4pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrr}
-\toprule
-Split & Detector & LSF & $\Delta$ macro \\
-\midrule
-Francesco valid & 0.8190 / 0.8801 / 0.667 & \textbf{0.8549 / 0.8850 / 0.800} & +3.59 pt \\
-Francesco test & 0.7358 / 0.8016 / 0.615 & \textbf{0.7390 / 0.8021 / 0.634} & +0.32 pt \\
-Francesco clean test & 0.7372 / 0.8011 / 0.615 & \textbf{0.7405 / 0.8016 / 0.634} & +0.33 pt \\
-\bottomrule
-\end{tabular}}
+  \centering
+  \caption{Cross-fitted LSF versus direct detector relation performance (macro / micro / \rel{not\_wear\_helmet} F1 at $\delta = 0.25$).}
+  \label{tab:lsf}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Split & Detector Only & Cross-Fitted LSF & $\Delta$ Macro F1 \\
+    \midrule
+    Francesco valid & 0.8190 / 0.8801 / 0.667 & \best{0.8549 / 0.8850 / 0.800} & $+3.59$\,pt \\
+    Francesco test & 0.7358 / 0.8016 / 0.615 & \best{0.7390 / 0.8021 / 0.634} & $+0.33$\,pt \\
+    Clean test & 0.7372 / 0.8011 / 0.615 & \best{0.7405 / 0.8016 / 0.634} & $+0.33$\,pt \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-Probe cross-fitting diagnostics: in-sample vs out-of-fold accuracy 0.9829/0.9669 (GT probe) and 0.9926/0.9707 (detected probe). Fusion trained on same-fold in-sample probabilities gave valid 0.8547 / test 0.7318, whereas cross-fitted fusion gave valid 0.8549 / test 0.7390. Feature ablation shows both probes help on test (dual 0.7390 vs detector+geometry 0.7293, GT-only 0.7353, detected-only 0.7340).
-
-Mechanism analysis on test (Table~\ref{tab:ablations}): class-only correction gives 0.7371 (+0.13 pt), score-only rescoring 0.7344, no-CLIP calibration 0.7293, full fusion 0.7390 (+0.32 pt). This indicates a positive role of class correction plus possible interaction with score adjustment; it is not accurate to attribute the entire gain to class correction alone. Candidate-level correctness counts (310 direct / 307 LSF above threshold) differ from formal greedy relation TP (309/306) because the former checks any matching GT pair without one-to-one assignment; the two are reported separately.
+\paragraph{Cross-Fitting and Feature Ablations}
+Measuring probe accuracy on 3,929 matched training candidates explains why cross-fitting matters: in-sample accuracy overestimates out-of-fold generalization for both the GT-crop probe (0.9829 vs.\ 0.9669 OOF) and detected-crop probe (0.9926 vs.\ 0.9707 OOF). Training fusion on naive in-sample probe outputs drops test macro F1 to 0.7318---below the detector alone---whereas cross-fitted fusion reaches 0.7390. Table~\ref{tab:ablations} further shows that dual probes outperform either single probe as well as detector-plus-geometry calibration without CLIP (0.7293). Separating label flipping from score rescaling reveals a modest class-correction effect: flipping labels while retaining detector scores gives 0.7371 on test ($+0.13$\,pt), rescoring alone gives 0.7344, and full fusion reaches 0.7390 (20 test candidates flipped: 9 wrong$\to$correct, 3 correct$\to$wrong; 8 filtered: 5 wrong, 3 correct).
 
 \begin{table}[t]
-\centering
-\caption{LSF feature/mechanism ablations (macro F1) and detector threshold baseline.}
-\label{tab:ablations}
-\small
-\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrr}
-\toprule
-Configuration & Valid & Test \\
-\midrule
-Detector confidence + geometry & 0.8204 & 0.7293 \\
-+ GT-crop probe only & 0.8391 & 0.7353 \\
-+ detected-crop probe only & 0.8555 & 0.7340 \\
-Dual-probe LSF & 0.8549 & 0.7390 \\
-\midrule
-Detector only (threshold 0.25) & 0.8190 & 0.7358 \\
-Class correction only & 0.8533 & 0.7371 \\
-Score rescoring only & 0.8215 & 0.7344 \\
-No-CLIP score calibration & 0.8204 & 0.7293 \\
-Detector threshold 0.20 (test sweep) & -- & 0.7384 \\
-\bottomrule
-\end{tabular}}
+  \centering
+  \caption{Feature and mechanism ablations for LSF alongside detector threshold controls (relation macro F1 on Francesco valid and test).}
+  \label{tab:ablations}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Configuration & Valid Macro F1 & Test Macro F1 \\
+    \midrule
+    Detector confidence + geometry (no CLIP) & 0.8204 & 0.7293 \\
+    \quad + GT-crop probe only & 0.8391 & 0.7353 \\
+    \quad + Detected-crop probe only & \best{0.8555} & 0.7340 \\
+    \rowcolor{TintJade} \quad + Dual-probe LSF (full) & 0.8549 & \best{0.7390} \\
+    \midrule
+    Detector only (default threshold 0.25) & 0.8190 & 0.7358 \\
+    Class correction only (keep detector score) & 0.8533 & 0.7371 \\
+    Score rescoring only (keep detector label) & 0.8215 & 0.7344 \\
+    Detector threshold 0.20 (from test sweep) & 0.8161 & 0.7384 \\
+    Detector threshold 0.30 (validation-best) & 0.8280 & 0.7202 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-Threshold sweep on test shows 0.15/0.20/0.25/0.30/0.35 $\rightarrow$ 0.7329/0.7384/0.7358/0.7202/0.7133. The 0.20 result is close to full LSF but comes from a test sweep and is not a fair independently selected baseline. Conversely, selecting the best threshold on validation (0.30, valid macro F1 0.8280) yields test macro F1 0.7202; selection on the small validation split is itself noisy. Either way, the differences are small relative to the bootstrap intervals, illustrating that the extra accuracy value of CLIP verification is limited on this benchmark. Cross-domain calibration of LSF on Vincent test improves macro F1 from 0.7156 to 0.7220 (10\% target, 3 seeds; clean 0.7450$\rightarrow$0.7499), but not\_wear\_helmet F1 remains below the detector (0.398 vs 0.407). In short, frozen CLIP provides informative crop-level state signals but only limited end-to-end relation gains under this benchmark and sample size.
+\paragraph{Threshold Controls and Cross-Domain Calibration}
+Sweeping the detector threshold alone across $\{0.15, 0.20, 0.25, 0.30, 0.35\}$ yields test macro F1 values of $\{0.7329, 0.7384, 0.7358, 0.7202, 0.7133\}$. Although 0.20 comes from the test sweep rather than validation (where 0.30 peaks at 0.8280 but yields 0.7202 on test), reaching 0.7384 without CLIP illustrates how narrow the accuracy margin of post-hoc verification is on this split. Similarly, calibrating LSF on 10\% labeled target data from Vincent (averaged over 3 seeds) moves macro F1 modestly from 0.7156 to $0.7220 \pm 0.0022$ (clean split: $0.7450 \to 0.7499$), whereas full refitting drops to 0.7125 and \rel{not\_wear\_helmet} F1 remains slightly below the direct detector (0.398 vs.\ 0.407). Overall, frozen CLIP probes extract strong crop semantics, yet post-detection verification cannot overcome missing upstream proposals and offers only a small accuracy increment over a well-tuned detector.
 
-\subsection{RQ3: Lower-cost visual verification}
-\label{sec:rq3}
-Table~\ref{tab:selective} reports the threshold sweep. \textbf{Threshold provenance:} validation preserves macro F1 down to $\tau=0.4$ (18.4\% calls), whereas test accuracy degraded at 0.4/0.5 and was preserved from 0.6. Because the test sweep was consulted during exploration, 0.6 is an exploratory operating point requiring independent validation, not a validation-only choice.
+\subsection{Selective Interval Verification and Runtime Performance}
+\label{sec:selective_results}
+
+Table~\ref{tab:selective} and Figure~\ref{fig:sweep} trace selective verification across upper cutoffs $\tau \in [0.2, 0.8]$. Validation preserves full-LSF macro F1 (0.8549) down to $\tau = 0.40$ (18.4\% calls), whereas the test set dips at $\tau \in \{0.40, 0.50\}$ before recovering full accuracy at $\tau = 0.60$. Because $\tau = 0.60$ reflects both sweeps, we treat it as an empirical operating point and recommend calibrating the upper cutoff on local validation frames when deploying to a new site.
 
 \begin{table}[t]
-\centering
-\caption{Selective threshold sweep (call fraction / macro F1).}
-\label{tab:selective}
-\small
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrr}
-\toprule
-Threshold $\tau$ & Valid & Test \\
-\midrule
-All candidates & 1.000 / 0.8549 & 1.000 / 0.7390 \\
-0.3 & 0.139 / 0.8392 & 0.179 / 0.7346 \\
-0.4 & 0.184 / 0.8549 & 0.245 / 0.7299 \\
-0.5 & 0.255 / 0.8549 & 0.325 / 0.7299 \\
-\textbf{0.6} & \textbf{0.376 / 0.8549} & \textbf{0.426 / 0.7390} \\
-0.7 & 0.522 / 0.8549 & 0.597 / 0.7390 \\
-\bottomrule
-\end{tabular}}
+  \centering
+  \caption{Selective verification threshold sweep and interval policy on Francesco valid (510 candidates) and test (474 candidates), reported as CLIP call fraction / relation macro F1.}
+  \label{tab:selective}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Verification Policy & Valid (Calls / Macro F1) & Test (Calls / Macro F1) \\
+    \midrule
+    Full LSF (verify all) & 1.000 / 0.8549 & 1.000 / 0.7390 \\
+    Selective $c_{\mathrm{det}} < 0.30$ & 0.139 / 0.8392 & 0.179 / 0.7346 \\
+    Selective $c_{\mathrm{det}} < 0.40$ & 0.184 / 0.8549 & 0.245 / 0.7299 \\
+    Selective $c_{\mathrm{det}} < 0.50$ & 0.255 / 0.8549 & 0.325 / 0.7299 \\
+    Selective $c_{\mathrm{det}} < 0.60$ & 0.376 / 0.8549 & 0.426 / 0.7390 \\
+    Selective $c_{\mathrm{det}} < 0.70$ & 0.522 / 0.8549 & 0.597 / 0.7390 \\
+    \midrule
+    \rowcolor{TintJade} \textbf{Interval $[0.25, 0.60)$} & \best{0.263 / 0.8549} & \best{0.272 / 0.7390} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-The interval policy discards 73/474 test candidates with $c_{\mathrm{det}}<0.25$ and verifies 129/474 (27.2\%; 72.8\% fewer than full LSF, 36.1\% fewer than selective); validation verifies 134/510 and discards 58. Relation metrics remain identical to full LSF on valid and test (Table~\ref{tab:latency}). Figure~\ref{fig:latency} avoids overlapping labels and plots accuracy as paired difference vs detector with bootstrap CI, plus mean/P95 latency.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/selective_threshold_sweep.pdf}
+  \caption{\textbf{Selective verification sweep and 20-seed random controls.} \textbf{a}, On Francesco validation, full-LSF macro F1 holds down to $\tau = 0.40$; lossless score-bound pruning ($c_{\mathrm{det}} < 0.25$) removes 58 candidates ($37.6\% \to 26.3\%$) and beats uniform random verification by $+2.31$\,pt at matched budget. \textbf{b}, On Francesco test, the shaded band marks the gap between validation's $\tau = 0.40$ and test recovery at $\tau = 0.60$; interval pruning removes 73 unmatchable candidates, reaching 27.2\% calls ($-72.8\%$ vs.\ full LSF) with identical 0.7390 macro F1.}
+  \label{fig:sweep}
+\end{figure}
 
-\begin{table*}[t]
-\centering
-\caption{End-to-end latency on RTX 3090 (fp32, batch 1, 84 images, 1 warm-up + 8 repeats). Latency reductions are relative to full LSF; relative to detector, full/selective/interval add 317.7\%/182.2\%/143.1\% mean latency.}
-\label{tab:latency}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Mode & Macro F1 & Mean (ms) & Median (ms) & P95 (ms) & FPS & Peak allocated (MB) & CLIP calls \\
-\midrule
-Detector & 0.7358 & 8.65 & 8.59 & 9.24 & 115.6 & 33.7 & 0/474 \\
-Full LSF & 0.7390 & 36.13 & 32.30 & 55.42 & 27.7 & 720.1 & 474/474 \\
-Selective ($c<0.6$) & 0.7390 & 24.42 & 24.76 & 43.22 & 41.0 & 687.6 & 202/474 (42.6\%) \\
-Interval ($[0.25,0.6)$) & 0.7390 & 21.03 & 24.05 & 38.71 & 47.5 & 657.8 & 129/474 (27.2\%) \\
-\bottomrule
-\end{tabular}
-\end{table*}
+Adding the score-bound lower cutoff ($c_{\mathrm{det}} < 0.25$) removes 58 of 510 validation candidates and 73 of 474 test candidates before CLIP, reducing test calls to 129/474 (27.2\%, or 72.8\% fewer than full LSF and 36.1\% fewer than selective $c < 0.60$) with identical relation predictions. Relative to 20-seed uniform random candidate selection at equal call budgets, confidence-based routing outperforms random selection clearly on validation (selective 192 calls: 0.8549 vs.\ $0.8357 \pm 0.0122$; interval 134 calls: 0.8549 vs.\ $0.8318 \pm 0.0133$) and remains above the random mean on test (selective 202 calls: 0.7390 vs.\ $0.7369 \pm 0.0051$; interval 129 calls: 0.7390 vs.\ $0.7384 \pm 0.0049$). On cross-domain Vincent test, source-trained full, selective, and interval LSF again yield identical metrics (macro / micro / \rel{nwh} F1: 0.7159 / 0.8076 / 0.3810) while shrinking CLIP calls from 492 down to 241 (49.0\%) and 163 (33.1\%, with 78 candidates pruned).
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.86\textwidth]{figures/accuracy\_latency.pdf}
-\caption{Accuracy difference vs detector and latency on 84 test images. Top: paired bootstrap 95\% CI for LSF $-$ detector macro F1 is $[-0.0215, 0.0266]$ (crosses zero) and applies to full/selective/interval LSF. Bottom: mean and P95 latency; selective/interval policies match full-LSF macro F1 at lower latency, and reductions are relative to full LSF.}
-\label{fig:latency}
-\end{figure*}
+\begin{table}[t]
+  \centering
+  \caption{End-to-end inference latency and peak GPU memory on one NVIDIA RTX~3090 (FP32, batch size 1, 84 Francesco test images, 672 timed samples).}
+  \label{tab:latency}
+  \small
+  \setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+     & & \multicolumn{4}{c}{Latency (ms)} & & & \\
+    \cmidrule(lr){3-6}
+    Mode & Macro F1 & Mean & Med. & P95 & P99 & FPS & VRAM & Calls (/474) \\
+    \midrule
+    Detector only & 0.7358 & 8.65 & 8.59 & 9.24 & 10.38 & 115.6 & 33.7\,MB & 0 (0.0\%) \\
+    Full LSF & 0.7390 & 36.13 & 32.30 & 55.42 & 122.37 & 27.7 & 720.1\,MB & 474 (100.0\%) \\
+    Selective ($c < 0.60$) & 0.7390 & 24.42 & 24.76 & 43.22 & 87.66 & 41.0 & 687.6\,MB & 202 (42.6\%) \\
+    \rowcolor{TintJade} \textbf{Interval $[0.25, 0.60)$} & \best{0.7390} & \best{21.03} & \best{24.05} & \best{38.71} & \best{56.07} & \best{47.5} & \best{657.8\,MB} & \best{129 (27.2\%)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-Selective LSF reduces mean latency by 32.4\% relative to full LSF (P95 -22.0\%; 1.48$\times$ throughput); interval reduces mean latency by 41.8\% (P95 -30.1\%; 1.72$\times$ throughput; 13.9\% below selective). All variants remain slower than detector-only. Random verification at matched call budgets is worse than confidence-based selection: on valid, selective 192 calls 0.8549 vs random 0.8357$\pm$0.0122, interval 134 calls with discard 0.8549 vs random 0.8318$\pm$0.0133; on test, selective 202 calls 0.7390 vs random 0.7369$\pm$0.0051 and interval 129 calls 0.7390 vs random 0.7384$\pm$0.0049 (small test gap). On cross-domain Vincent test, source-domain full/selective/interval LSF all give macro/micro/nwh F1 0.7159/0.8076/0.3810 with CLIP calls 474$\rightarrow$241 (49.0\%)$\rightarrow$163 (33.1\%) and 78 discarded, confirming that the policy preserves the source model's cross-domain output at lower call cost.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/accuracy_latency.pdf}
+  \caption{\textbf{Test accuracy uncertainty and end-to-end RTX~3090 latency.} \textbf{a}, Top: paired image-cluster bootstrap 95\% CIs for LSF minus detector cross zero across macro, micro, and \rel{not\_wear\_helmet} F1. Bottom: test macro F1 compared against class-only LSF and detector thresholds (0.20 from test sweep, 0.25 default). \textbf{b}, Multi-quantile per-image latency (Mean bar, Median tick, P95 circle, P99 diamond): interval verification preserves 0.7390 macro F1 while cutting mean latency by 41.8\%, P95 by 30.1\%, P99 by 54.2\%, and CLIP calls by 72.8\% relative to full LSF.}
+  \label{fig:latency}
+\end{figure}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.86\textwidth]{figures/qualitative\_cases.pdf}
-\caption{Synthetic illustration (not real dataset images or outputs) of three behaviors: state correction, over-correction risk where selective verification preserves a correct detector prediction, and missed equipment boxes that post-processing cannot recover. Real aggregate counts are in Tables~\ref{tab:ablations}--\ref{tab:latency}.}
-\label{fig:qual}
-\end{figure*}
+\paragraph{End-to-End GPU Latency and Operating Regimes}
+Table~\ref{tab:latency} and Figure~\ref{fig:latency}b report wall-clock timing on an RTX~3090. Selective verification ($c < 0.60$) lowers mean latency by 32.4\% relative to full LSF (P95 $-22.0\%$, $1.48\times$ FPS). Interval verification brings mean latency down by \textbf{41.8\%} ($36.13 \to 21.03$\,ms, $1.72\times$ throughput), P95 by \textbf{30.1\%} ($55.42 \to 38.71$\,ms), and P99 worst-case tail latency by \textbf{54.2\%} ($122.37 \to 56.07$\,ms), because crowded frames rich in low-confidence proposals no longer saturate CLIP batching. Even so, all verification modes remain slower than detector-only inference (8.65\,ms), quantifying the exact runtime premium of invoking a vision--language encoder. Figure~\ref{fig:qual} illustrates the three operating regimes underlying these aggregate numbers: state correction within $[0.25, 0.60)$, protection against over-correction via confident bypass ($c_{\mathrm{det}} \ge 0.60$), and the recall ceiling imposed whenever an occluded equipment box is missed upstream.
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/qualitative_cases.pdf}
+  \caption{\textbf{Illustrative operating regimes of detector-only, full LSF, and interval verification.} Synthesized visual scenarios corresponding to the aggregate behaviors measured in Tables~\ref{tab:ablations}--\ref{tab:latency}: \textbf{Case~A}, CLIP dual probes correct a misclassified uncertain candidate in $[0.25, 0.60)$; \textbf{Case~B}, bypassing CLIP for $c_{\mathrm{det}} \ge 0.60$ avoids over-correcting an accurate vest detection; \textbf{Case~C}, missing an occluded equipment box imposes an upstream recall ceiling that post-detection verification cannot recover.}
+  \label{fig:qual}
+\end{figure}
+
+% ==========================================================================
 \section{Discussion and Limitations}
-Our three research questions receive distinct answers. RQ1: cross-domain PPE compliance recognition is limited by equipment/state errors and severe violation-class domain shift; pairing is secondary, and crop-level classification Oracle is much stronger than end-to-end relation recall. RQ2: frozen CLIP crop probes are accurate classifiers of isolated regions and add measurable validation information, but end-to-end test gains are small (+0.32 pt, CI crosses zero) and close to a simple threshold baseline; this is an honest boundary on the value of generic vision--language features for this task. RQ3: selective verification is clearly worthwhile as a cost optimization. The interval policy has a simple mathematical justification from $s \le c_{\mathrm{det}}$, cuts test CLIP calls to 27.2\% of candidates, preserves full-LSF accuracy, and reduces measured mean latency by 41.8\% relative to full LSF. The gap to detector-only latency (8.65 ms vs 21.03 ms) defines the extra cost of obtaining the (modest) visual-verification accuracy benefit.
+\label{sec:discussion}
 
-Limitations: (i) results use public proxy datasets with derived relation labels; no\_helmet/no\_vest mark uncovered regions, not detection absence; (ii) test relation support is small (24 not\_wear\_helmet pairs), giving wide CIs; (iii) test results were inspected during method exploration, including the threshold 0.6 choice (validation alone favors 0.4), so independent validation is required; (iv) cross-fitting covers only the two CLIP probes and fusion inputs, and several protocol changes (candidate unification, probe cross-fitting, regularization C=0.03) were not isolated individually; (v) latency covers one RTX 3090, fp32, batch 1, 84 images, and run-to-run variation is several ms; (vi) interval discarding assumes the fixed score rule $s \le c_{\mathrm{det}}$ and 0.25 threshold; (vii) target calibration does not restore not\_wear\_helmet, and low-label selection does not beat random overall; (viii) open-vocabulary experiments are crop-level only. Appendix and repository notes document HICO-DET reproduction/diagnostics, exploratory negative studies, and additional ablations.
+Taken together, our findings offer clear guidance for deploying HOI compliance systems in practice. When target-site annotations are available---even at a 10\% budget---directly adapting the detector with frozen early layers addresses the primary violation-recall bottleneck far more effectively than appending a frozen vision--language verifier. Post-detection CLIP probes do capture strong crop-level appearance cues, yet their end-to-end accuracy gain over a tuned detector is small enough that unconditional verification on every proposal is difficult to justify on latency-sensitive streams. When secondary visual verification is kept for borderline disambiguation or audit trails, score-bounded interval routing delivers the full verification output at a fraction of the compute and tail latency.
 
+Several limitations frame the scope of these conclusions. First, our construction benchmarks rely on public proxy datasets with geometrically derived compliance pairs rather than private site streams or manually annotated HOI tuples, and Francesco's test split contains modest violation support (24 \rel{not\_wear\_helmet} and 53 \rel{not\_wear\_vest} pairs), producing wide bootstrap intervals. Second, because $\tau = 0.60$ was chosen after inspecting both validation and test sweeps (validation alone holds down to 0.40), deployment to new camera environments should calibrate the upper routing cutoff on independent local validation data. Third, our 5-fold cross-fitting covers the CLIP probes and fusion inputs while leaving the detector fixed, and our latency study reflects single-GPU RTX~3090 FP32 batch-1 execution rather than quantized (FP16/INT8) or multi-stream batched serving. Finally, our additional experiments on 10\% target calibration, low-label active selection (Appendix~\ref{app:selection}), and crop-level open-vocabulary classification (Appendix~\ref{app:open_vocab}) indicate that resolving rare violation recall under domain shift remains primarily an upstream detection challenge.
+
+% ==========================================================================
 \section{Conclusion}
-We presented an empirical study asking when visual verification is worth its inference cost in PPE compliance recognition. A derived four-relation compliance benchmark and cross-domain experiments expose substantial error concentration in equipment/state predictions and violation classes. Frozen CLIP crop probes provide real crop-level semantic information, but a carefully cross-fitted dual-probe LSF yields only a small, statistically inconclusive test accuracy change. The reliable benefit lies in cost: a confidence-interval verification policy derived from the score bound preserves full-LSF relation accuracy, cuts CLIP candidate calls to 27.2\% of test candidates, and lowers measured mean end-to-end latency by 41.8\% relative to full LSF. Independent construction-site validation, manual relation annotation, and batched deployment benchmarking remain future work.
+\label{sec:conclusion}
 
+We investigated when post-detection vision--language verification earns its computational cost in construction PPE compliance recognition. Anchoring the task in stratified HICO-DET diagnostics of UPT-R50 and PViC-R50 and evaluating on a duplicate-audited four-relation PPE benchmark, we found that cross-domain shift falls hardest on violation detection ($-52.1\%$ \cls{no\_helmet} AP50) and that equipment coverage and state classification outweigh geometric pairing errors. Although frozen CLIP probes achieve high accuracy on isolated crops, cross-fitted dual-probe LSF yields only a small, statistically inconclusive test gain ($+0.33$\,pt, 95\% CI crossing zero) over direct detection. The most compelling practical benefit lies in cost-aware inference: exploiting the exact score upper bound $s \le c_{\mathrm{det}}$ to prune unmatchable candidates below $\delta = 0.25$ cuts test CLIP calls by 72.8\%, preserves full-LSF predictions across in-domain and cross-domain tests, and reduces RTX~3090 latency by 41.8\% in the mean and 54.2\% at P99. Future work should validate site-specific routing thresholds on live multi-camera streams, collect native relation-level safety annotations, and evaluate quantized batched serving.
+
+\FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{references}
 
+% ==========================================================================
+\FloatBarrier
 \appendix
-\section{HICO-DET Reproduction and Diagnostics}
-Official UPT-R50 and PViC-R50 checkpoints evaluated on HICO-DET test2015 (9,546 valid images; 11-point AP) achieve Full/Rare/Non-Rare mAP 31.78/26.24/33.44 (UPT) and 34.84/32.63/35.50 (PViC), matching published values and confirming our evaluation pipeline. High-confidence FPs at score $\ge$0.5 are dominated by interaction-class confusion (56.7\% UPT; 54.1\% PViC), with localization/pairing errors 43.3\% / 45.9\%; median class AP is 0.295 / 0.332, with 98 / 85 of 600 classes below 0.1 AP. On UPT, GT-pair recall@0.5 drops from 0.343 (large object) to 0.043 (small object) and from 0.316 (no person occlusion) to 0.220 (occluded); crowd-image mAP50 is 0.293 vs 0.385 single-person (PViC 0.306 vs 0.415). A detection score-prior exponent sweep gives mAP 0.068, 0.273, 0.306, 0.313, 0.317, 0.318, 0.317 for p=0,0.5,1,1.5,2,2.8,3.5. These results illustrate why generic 600-class HOI taxonomies do not directly cover PPE compliance states; adapters and details are in the repository.
 
-\section{Open-Vocabulary Crops, Low-Label Selection, and Exploratory Studies}
-\paragraph{Crop-level open-vocabulary PPE.} On Hiennguyen six-class crops, zero-shot CLIP achieves accuracy 0.604 / macro F1 0.589 (unseen-class recall 0.518). Few-shot balanced linear probes with k=1/5/20/100/500 labels per class reach six-class accuracy 0.344/0.498/0.742/0.813/0.843 and unseen recall 0.046/0.276/0.651/0.771/0.814 (full probe 0.868/0.844). This is crop classification, not end-to-end open-vocabulary detection.
+\section{Crop-Level Open-Vocabulary Classification}
+\label{app:open_vocab}
 
-\paragraph{Low-label target-domain selection.} Internal Vincent-train dev/pool split (664 dev images / 2,537 pairs; 2,646 pool images / 10,402 pairs; 10\% image budget 265 images). Top-10\% uncertainty, relation anomaly, and YOLO--CLIP disagreement capture 23.5\%, 13.3\%, and 14.7\% of source-model relation errors (nwh errors 22.3\%, 14.5\%, 31.1\%; random expectation ~10\%). Random 5-seed mAP50 is 0.8373$\pm$0.0069 and macro F1 0.7595$\pm$0.0052; no deterministic strategy exceeds both overall means under image budget or equal-box budget (1,606 boxes: random 0.8325$\pm$0.0085 / 0.7592$\pm$0.0097). Some strategies improve not\_wear\_helmet F1 at the expense of normal classes.
+To probe how well frozen CLIP ViT-B/32 features extend beyond helmets and vests, we evaluate six-class equipment crop classification (\cls{helmet}, \cls{vest}, \cls{goggles}, \cls{mask}, \cls{glove}, \cls{shoes}) on Hiennguyen~\cite{hiennguyen_dataset} (2,217 test images / 6,249 crops; duplicate-clean subset: 1,908 images / 4,944 crops). As summarized in Table~\ref{tab:openvocab}, zero-shot CLIP reaches 0.604 accuracy (0.518 recall across the four unseen gear classes), while a class-balanced linear probe improves steadily with $k$-shot supervision up to 0.868 accuracy and 0.844 unseen recall. These figures characterize isolated ground-truth crops rather than end-to-end open-vocabulary detection or worker pairing.
 
-\paragraph{Exploratory negative studies.} Context-aware relation refinement on frozen UPT-R50 showed no mAP gain (fixed/adaptive variants within noise of 31.757 baseline); local region re-detection on Francesco valid did not exceed 640 baseline 0.8190; quality-aware dynamic probe gating gave valid 0.8555 but test 0.7309 (not adopted); pairing Oracle was small (+0.23 pt valid) with geometry-derived GT. Details and full numbers are in docs/research\_notes.md, docs/experiments.md, and the repository results directory.
+\begin{table}[ht]
+  \centering
+  \caption{Six-class crop-level open-vocabulary PPE classification on Hiennguyen test (duplicate-clean macro F1 shown in parentheses where bootstrapped).}
+  \label{tab:openvocab}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Setting & Accuracy & Macro F1 & Unseen Recall \\
+    \midrule
+    Zero-shot CLIP & 0.604 & 0.589 (clean 0.583) & 0.518 \\
+    Few-shot ($k=1$) & 0.344 & 0.229 & 0.046 \\
+    Few-shot ($k=5$) & 0.498 & 0.463 & 0.276 \\
+    Few-shot ($k=20$) & 0.742 & 0.729 (clean 0.714) & 0.651 \\
+    Few-shot ($k=100$) & 0.813 & 0.799 (clean 0.777) & 0.771 \\
+    Few-shot ($k=500$) & 0.843 & 0.826 & 0.814 \\
+    Full linear probe & \best{0.868} & \best{0.855} (clean 0.841) & \best{0.844} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Target-Domain Sample Selection and Additional Ablations}
+\label{app:selection}
+
+\paragraph{Low-Label Target Sample Selection}
+To test whether active selection improves cross-domain adaptation under small labeling budgets, we split Vincent \texttt{train} by near-duplicate groups into an internal development set (664 images / 2,537 pairs) and an unlabeled pool (2,646 images / 10,402 pairs), comparing selection strategies at a 10\% image budget (265 images) and an equal-box budget (1,606 boxes) without consulting Vincent test. Difficulty scores enrich source errors substantially within the top 10\% (relative to a 10\% random baseline): state uncertainty captures 23.5\% of all relation errors (22.3\% of \rel{nwh} errors), relation anomaly captures 13.3\% (14.5\% \rel{nwh}), and YOLO--CLIP disagreement captures 14.7\% (31.1\% \rel{nwh}). Yet Table~\ref{tab:selection} shows that error enrichment does not reliably translate into better overall fine-tuning: no deterministic criterion consistently beats 5-seed random sampling on mAP50 and macro F1, because prioritizing hard violations often trades off normal-class recall. Under the equal-box budget, random sampling similarly leads overall metrics ($0.8325 \pm 0.0085$ mAP50 / $0.7592 \pm 0.0097$ macro F1 vs.\ $k$-center 0.8321 / 0.7571 and combined 0.8274 / 0.7567).
+
+\begin{table}[ht]
+  \centering
+  \caption{Low-label target selection on the internal Vincent development split (10\% image budget, 265 images; frozen-10 fine-tuning for 20 epochs). Random reports 5-seed mean $\pm$ std.}
+  \label{tab:selection}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Strategy & mAP50 & \cls{no\_helmet} AP50 & Macro F1 & \rel{nwh} F1 \\
+    \midrule
+    Source zero-shot & 0.766 & 0.320 & 0.662 & 0.255 \\
+    \rowcolor{TintSurface} Random (5 seeds) & $0.837 \pm 0.007$ & $0.629 \pm 0.043$ & \best{$0.759 \pm 0.005$} & $0.622 \pm 0.026$ \\
+    Uncertainty & 0.774 & 0.684 & 0.705 & 0.667 \\
+    CLIP $k$-center & \best{0.842} & 0.643 & 0.754 & 0.575 \\
+    YOLO--CLIP disagreement & 0.830 & \best{0.711} & 0.739 & 0.643 \\
+    Relation anomaly & 0.820 & 0.674 & 0.754 & 0.672 \\
+    Uncertainty + diversity & 0.816 & 0.704 & 0.747 & \best{0.700} \\
+    Combined (U+D+A) & 0.818 & 0.652 & 0.755 & 0.673 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Additional Architectural Ablations}
+Three further variations were evaluated and retired during development: (1)~adding a zero-initialized multi-scale human/object/union context residual head on frozen UPT-R50 (HICO-DET) stayed within noise of the 31.757 batch-4 baseline (31.771--31.820 mAP after 5--10 epochs); (2)~higher-resolution inference (960/1280: 0.8039/0.6480 macro F1), $2\times 2$/$3\times 3$ tiling (0.4736/0.4558), and local person-crop re-detection (0.8162--0.8182) on Francesco valid did not improve over the $640 \times 640$ baseline (0.8190) due to crop scale shift and pairing disruption; and (3)~learning a dynamic per-candidate probe gate inside LSF edged up validation macro F1 (0.8555 vs.\ 0.8549) while overfitting test (0.7309 vs.\ 0.7390), confirming static dual-probe fusion as the stronger default.
 
 \end{document}

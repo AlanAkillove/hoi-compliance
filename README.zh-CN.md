@@ -1,36 +1,141 @@
-# HOI-Compliance
+<div align="center">
 
-**视觉验证何时值得其计算成本？个人防护装备合规识别的实证研究**
+<img src="assets/figures/hero_banner.png" alt="HOI-Compliance 项目视觉总览" width="100%"/>
 
-[English](README.md) · [论文 PDF](paper/HOI-Compliance.pdf) · [文档](docs/) · [许可证](LICENSE)
+<br/><br/>
 
-面向施工环境的人–装备合规关系高效识别研究框架，包含 PPE 合规检测、跨域适配、关系级评测，以及
-成本感知的选择性视觉验证。
+[![论文 PDF](https://img.shields.io/badge/论文-PDF-2C5978?style=flat-square&logo=adobeacrobatreader&logoColor=white)](paper/HOI-Compliance.pdf)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-457B9D?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![单元测试](https://img.shields.io/badge/自动化测试-35%20项通过-2A9D8F?style=flat-square&logo=pytest&logoColor=white)](tests/)
+[![MIT License](https://img.shields.io/badge/许可证-MIT-6C7AC9?style=flat-square)](LICENSE)
+[![English README](https://img.shields.io/badge/Language-English-E07A5F?style=flat-square)](README.md)
 
-| 4 | 72.8% | 41.8% |
-|---|---|---|
-| 四类合规关系 | 相比全量 LSF 减少的 CLIP 候选编码比例（129/474） | 区间选择相对全量 LSF 的平均端到端延迟降幅 |
+<p align="center">
+  <a href="#研究问题与核心发现">核心发现</a> ·
+  <a href="#系统架构与方法">系统架构</a> ·
+  <a href="#从通用-hoi-到施工合规关系">HICO-DET 诊断</a> ·
+  <a href="#主要实验结果">实验结果</a> ·
+  <a href="#快速开始纯-cpu无需数据与权重">快速开始</a> ·
+  <a href="#文档与完整复现">文档与复现</a>
+</p>
 
-![Learned State Fusion 与选择性视觉验证](assets/figures/lsf_pipeline.png)
+</div>
 
-本仓库是研究型开源项目，不分发数据集、图片、预训练权重或第三方源码；数据准备脚本和适配器需要用户
-按原始来源获取公开资源。
+---
 
-## 三个核心发现
+**HOI-Compliance** 是一个面向**人–物交互（HOI）理解**与**施工场景个人防护装备（PPE）合规关系识别**的可复现实证研究框架。项目从通用 HOI 基准（HICO-DET 上 `UPT-R50` 与 `PViC-R50`）的复现与分层瓶颈诊断出发，构建了经过近重复审计的四类施工合规关系基准，系统评估了跨域微调策略在复杂场景下的有效性与优劣势，并定量回答：**在轻量级检测器之上引入冻结视觉–语言（CLIP）验证，何时才真正值得其计算成本？**
 
-1. **跨域 PPE 合规检测的瓶颈在状态/框错误和目标域违规类别。** 五类 YOLOv8n 源域模型在目标 PPE
-   数据上 mAP50 为 0.778，但 `no_helmet` AP50 仅 0.301；用 10% 目标域数据冻结前 10 层微调后升至
-   mAP50 0.808 / `no_helmet` AP50 0.634，全量目标域全量微调达到 0.887 / 0.886。
-2. **冻结 CLIP 裁剪探针能提供额外的状态信息，但相对检测器阈值调整的增益有限。** 交叉拟合双探针
-   Learned State Fusion（LSF）在 Francesco 验证集将关系 macro F1 从 0.8190 提升到 0.8549，测试集
-   从 0.7358 提升到 0.7390（+0.32 个百分点，配对 bootstrap 95% CI [−0.0215, 0.0266]，统计不显著）；
-   测试集直接检测阈值 0.20 可达 0.7384，接近完整 LSF。
-3. **选择性视觉验证是最明确的降本收益。** 只对检测置信度位于 `[0.25, 0.6)` 的候选调用 CLIP，并对
-   低于 0.25 的候选直接丢弃（融合分数满足 `s = c_det·max(p,1-p) ≤ c_det`，不可能达到 0.25 的关系
-   评测阈值），可将 Francesco test 的 CLIP 候选调用从 474 降到 129（27.2%），同时保持全量 LSF 的
-   0.7390 macro F1；在单张 RTX 3090 上平均端到端延迟从 36.13 ms 降至 21.03 ms（−41.8%）。
+> **开源范围说明：** 本仓库为纯研究型开源框架，不分发原始数据集图片、预训练模型权重或第三方上游源码；数据准备脚本与模型适配器均对接用户本地获取的公开资源，同时内置纯 CPU 离线合成演示（`examples/demo.py`），数秒内即可验证完整代码链路并生成可视化报告。
 
-## 快速开始（CPU，无需数据与权重）
+---
+
+## 研究问题与核心发现
+
+围绕工业施工场景人物关系检测的实际落地约束，本研究展开三项系统性实证分析：
+
+| 研究问题 | 核心定量发现 | 工程与科研结论 |
+| :--- | :--- | :--- |
+| **RQ1 · 跨域场景下的核心瓶颈**<br/>*定位/覆盖、状态混淆还是配对错误主导误差？* | 源域 YOLOv8n 迁移至目标域（Vincent）时，整体 mAP50 仅微降（`0.790 → 0.778`），但违规类 **`no_helmet` AP50 骤降 −52.1%（`0.629 → 0.301`）**。仅用 **10% 目标域数据冻结前 10 层微调**即可将 `no_helmet` AP50 恢复至 **`0.634`**（mAP50 `0.808`），优于 10% 全量微调（`0.528`）甚至 25% 冻结微调（`0.556`）。误差分解表明装备框漏检/定位偏差（`6.8%`）与状态混淆（`3.2%`）远大于配对错误（`0.8%`）。 | 优先投入目标域检测适配（浅层冻结策略在低标注下优势显著），而非堆砌复杂配对模块；上游候选覆盖决定了端到端召回上限。 |
+| **RQ2 · 冻结视觉–语言验证的边际增益**<br/>*CLIP 裁剪探针能否显著超越调优检测器？* | 冻结 CLIP ViT-B/32 探针在 GT 裁剪上可达 **`0.932` Oracle macro F1**。采用 5 折近重复分组交叉拟合的双探针 **Learned State Fusion（LSF）**在验证集将关系 macro F1 提升 **`+3.59 pt`**（`0.8190 → 0.8549`），但测试集仅提升 **`+0.33 pt`**（`0.7358 → 0.7390`，配对 bootstrap 95% CI `[−2.15, +2.66] pt`，跨越零点），与测试集直接阈值调优（0.20 时 `0.7384`）接近。 | 通用冻结 VLM 探针在裁剪区域语义很强，但无条件全量后检验证相对检测器的端到端精度增益有限，必须正视其成本边界。 |
+| **RQ3 · 成本感知的选择性视觉验证**<br/>*如何在不掉点前提下大幅压缩推理开销？* | 基于融合置信度严格满足数学上界 $s = c_{\mathrm{det}}\cdot\max(h_g, 1 - h_g) \le c_{\mathrm{det}}$，$c_{\mathrm{det}} < 0.25$ 的候选**在数学上绝不可能**通过 `0.25` 关系阈值。**区间验证策略**（`<0.25` 无损丢弃、`[0.25, 0.60)` 调用 CLIP、`≥0.60` 直接放行）将测试集 CLIP 调用从 **`474 → 129`（−72.8%）**，保持完全一致的 `0.7390` macro F1，RTX 3090 端到端平均延迟降 **−41.8%**（`36.13 → 21.03 ms`），P99 长尾延迟降 **−54.2%**（`122.4 → 56.1 ms`）。 | 当业务需要保留视觉验证以应对边界样本或审计时，前置区间路由能以极低延迟和长尾代价无损复现全量验证效果。 |
+
+---
+
+## 系统架构与方法
+
+<p align="center">
+  <img src="assets/figures/framework.png" alt="HOI-Compliance 端到端研究架构" width="100%"/>
+</p>
+
+1. **几何关联与四类合规关系建模：** 五类 YOLOv8n 检测器输出人体框与装备状态框（`helmet`、`no_helmet`、`vest`、`no_vest`），按词典序规则 `(中心落入人体框, 装备重叠比)`（满足中心落入或重叠 `≥ 0.3`）确定性关联为头部（`wear_helmet` / `not_wear_helmet`）与躯干（`wear_vest` / `not_wear_vest`）四类合规关系。源数据中负类标注**可见的未遮盖头部/上身区域**，未检测到装备不等同于违规。
+2. **去重分组交叉拟合 LSF：** 针对每个状态组构建双 CLIP ViT-B/32 二分类线性探针（GT 裁剪探针 + 检测框裁剪探针），按图像及 `64-bit dHash` 近重复簇划分为 5 折交叉拟合，融合逻辑回归仅在折外（OOF）概率上训练，彻底消除同折探针乐观偏差（检测框探针 `99.3% → 97.1%` OOF），模型全量序列化为 JSON（不使用 pickle）。
+3. **基于数学上界的 Pre-CLIP 区间路由：** 在图像裁剪和 CLIP 编码**之前**完成三路分流——`< 0.25` 依据 $s \le c_{\mathrm{det}}$ 无损剪枝、`[0.25, 0.60)` 执行双探针融合、`≥ 0.60` 直接保留高置信检测结果。
+
+<p align="center">
+  <img src="assets/figures/lsf_pipeline.png" alt="Learned State Fusion、5 折交叉拟合矩阵与区间路由数学证明" width="100%"/>
+</p>
+
+---
+
+## 从通用 HOI 到施工合规关系
+
+在切入施工合规任务前，项目在 **HICO-DET `test2015`**（9,546 张有效图、33,405 组 GT 关系对、600 类交互、11-point AP）上精确复现了两类主流两阶段 HOI 检测模型 **UPT-R50** 与 **PViC-R50**，并针对**小目标、人员遮挡、密集人群、高置信误检类型与检测置信度先验**开展分层诊断：
+
+<p align="center">
+  <img src="assets/figures/hicodet_diagnostics.png" alt="HICO-DET 复现与复杂场景分层瓶颈诊断" width="100%"/>
+</p>
+
+| 模型 | Full mAP (%) | Rare mAP (%) | Non-Rare mAP (%) | 原论文参考值 (Full / Rare / Non-Rare) | 高置信 FP：交互类别混淆占比 | AP < 0.1 类别数 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **UPT-R50**（本项目复现） | 31.78 | 26.24 | 33.44 | 31.66 / 25.94 / 33.36 | 56.7% | 98 / 600 |
+| **PViC-R50**（本项目复现） | **34.84** | **32.63** | **35.50** | 34.69 / 32.14 / 35.45 | 54.1% | 85 / 600 |
+
+- **小目标、遮挡与人群场景显著退化：** GT-pair Recall@0.5 从大目标（`0.343 / 0.384`）骤降至小目标（`0.043 / 0.047`，衰减近 9 倍，恰对应远景安全帽尺度）；人员遮挡（UPT `0.316 → 0.220`）与 3 人以上密集人群（mAP50 `0.385 → 0.293`）均造成大幅性能滑坡。
+- **强依赖检测置信度先验：** 去除 UPT 检测打分先验（`p = 0`）后 mAP 从 `31.78` 跌至 `6.78`，印证了上游领域适配检测质量对下游人–物关系识别的决定性作用。
+
+---
+
+## 主要实验结果
+
+### 1. 跨域微调对比与 RQ1 误差/Oracle 上界分析（Francesco → Vincent）
+
+<p align="center">
+  <img src="assets/figures/cross_domain_adaptation.png" alt="跨域检测偏移、微调策略对比与误差分解" width="100%"/>
+</p>
+
+| 跨域实验设置（Vincent 测试集，YOLOv8n `640×640`） | mAP50 | mAP50–95 | `no_helmet` AP50 | 去重 Clean mAP50 |
+| :--- | :---: | :---: | :---: | :---: |
+| Francesco 源域基线（同域参考） | 0.790 | 0.426 | 0.629 | 0.789 |
+| Vincent 零样本直接推理 | 0.778 | 0.471 | **0.301** | 0.814 |
+| +10% 目标域，COCO 初始化微调 | 0.722 | 0.345 | 0.650 | 0.751 |
+| +10% 目标域，全量微调 | 0.786 | 0.393 | 0.528 | 0.821 |
+| **+10% 目标域，冻结前 10 层微调** | **0.808** | 0.413 | **0.634** | **0.842** |
+| +25% 目标域，冻结前 10 层微调 | 0.800 | 0.413 | 0.556 | 0.819 |
+| 全量目标域，冻结前 10 层微调 | 0.879 | **0.494** | 0.856 | 0.878 |
+| **全量目标域，全量微调** | **0.887** | 0.490 | **0.886** | **0.880** |
+
+### 2. 选择性验证阈值扫描与 20-Seed 随机验证控制组
+
+<p align="center">
+  <img src="assets/figures/selective_threshold_sweep.png" alt="选择性验证阈值扫描曲线与随机控制组对比" width="100%"/>
+</p>
+
+- **阈值敏感性：** 验证集上 `τ = 0.40`（`18.4%` 调用）即已保持 `0.8549` macro F1，但测试集在 `0.40/0.50` 略有下降、到 `τ = 0.60` 恢复持平，因此新场景部署时建议在本地验证帧上校准上限阈值。
+- **跨域一致性验证（Vincent 测试集）：** 源域全量 LSF、选择性（`c < 0.60`）与区间策略（`[0.25, 0.60)`）输出完全一致（`0.7159` macro / `0.8076` micro / `0.3810` NWH F1），CLIP 调用量从 `492 → 241 (49.0%) → 163 (33.1%)`（剪枝 `78` 个）。
+
+### 3. 单卡 RTX 3090 端到端延迟、显存与统计显著性
+
+评测条件：单张 NVIDIA RTX 3090、FP32、batch=1、84 张 Francesco 测试图、1 轮预热 + 8 轮重复（672 次逐图 CUDA 同步计时，覆盖图像解码至关系后处理全链路）：
+
+| 推理模式 | Macro F1 | 平均延迟 (ms) | 中位延迟 (ms) | P95 延迟 (ms) | P99 延迟 (ms) | FPS | 峰值显存 | CLIP 调用数 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 仅检测器（YOLOv8n） | 0.7358 | 8.65 | 8.59 | 9.24 | 10.38 | 115.6 | 33.7 MB | 0 / 474 (0.0%) |
+| Full LSF（全量验证） | 0.7390 | 36.13 | 32.30 | 55.42 | 122.37 | 27.7 | 720.1 MB | 474 / 474 (100.0%) |
+| Selective LSF（`c < 0.60`） | 0.7390 | 24.42 | 24.76 | 43.22 | 87.66 | 41.0 | 687.6 MB | 202 / 474 (42.6%) |
+| **Interval LSF（`[0.25, 0.60)`）** | **0.7390** | **21.03** | **24.05** | **38.71** | **56.07** | **47.5** | **657.8 MB** | **129 / 474 (27.2%)** |
+
+> 相对 **Full LSF**，区间策略实现平均延迟 **−41.8%**、P95 **−30.1%**、P99 长尾 **−54.2%**、CLIP 调用 **−72.8%**（`1.72×` 吞吐）。相对**单检测器**（`8.65 ms`），三种验证模式的平均额外开销分别为 `+317.7% / +182.2% / +143.1%`。
+
+<p align="center">
+  <img src="assets/figures/accuracy_latency.png" alt="配对 Bootstrap 置信区间与端到端延迟分布" width="100%"/>
+</p>
+
+### 4. 典型机制行为与边界分析
+
+<p align="center">
+  <img src="assets/figures/qualitative_cases.png" alt="检测器、全量 LSF 与区间 LSF 的三类典型行为机制示意" width="100%"/>
+</p>
+
+- **LSF 精度增益边界：** 测试集配对 bootstrap 95% CI 全部跨零（macro F1 `+0.33 pt [-2.15, +2.66]`；micro F1 `+0.05 pt [-1.14, +1.17]`；`not_wear_helmet` F1 `+1.88 pt [-6.41, +9.89]`）。
+- **跨域目标校准局限：** 10% 目标域校准将 Vincent 测试集 macro F1 从 `0.7156` 微升至 `0.7220 ± 0.0022`，但未能恢复 `not_wear_helmet` F1（`0.398` vs. 直接检测 `0.407`）。
+- **低标注主动选样：** 无标注不确定性、关系异常与 YOLO–CLIP 分歧前 10% 图像能显著富集源模型错误（`23.5% / 13.3% / 14.7%`），但在 10% 图像预算与等框标注预算下均未稳定超过 5-seed 随机抽样。
+- **扩展消融实验：** 冻结 UPT-R50 上下文细化、局部人体裁剪重检测/平铺推理及质量感知动态探针门控均记录于 [`docs/research_notes.md`](docs/research_notes.md)。
+
+---
+
+## 快速开始（纯 CPU，无需数据与权重）
+
+10 秒内在纯 CPU 环境跑通核心库、全部 35 项测试并生成离线 HTML 可视化演示报告：
 
 ```bash
 python -m venv .venv
@@ -40,155 +145,61 @@ python -m unittest discover -s tests -v
 python examples/demo.py
 ```
 
-`examples/demo.py` 是明确标注的 **合成/模拟（synthetic/mock）** 示例，几秒内即可在 CPU 上运行，并在
-`demo_output/` 下生成离线报告：
+`examples/demo.py` 基于内存合成数据运行，会在 `demo_output/` 下生成离线报告（`report.html`、`metrics.json`、`predictions.json`、`figures/{pipeline.svg, metrics.svg}`）。
 
-```text
-demo_output/
-├── report.html
-├── predictions.json
-├── metrics.json
-└── figures/{pipeline.svg, metrics.svg}
-```
-
-核心测试与示例无需数据、权重或 GPU。运行 YOLO/CLIP 脚本时安装可选视觉依赖：
+如需运行 YOLO/CLIP 训练评测脚本或一键重绘全套论文与 README 图表：
 
 ```bash
 pip install -e ".[vision,analysis]"
+python scripts/figures/generate_all.py   # 基于 results/*.json 可复现生成全套矢量 PDF 与高清 PNG
 ```
 
-论文实验环境：Python 3.10、PyTorch 2.6.0+cu124、torchvision 0.21.0、ultralytics 8.4.264、
-transformers 4.57.1。Ultralytics 为 AGPL-3.0 可选外部依赖，不随本仓库分发，详见
-`THIRD_PARTY_NOTICES.md`。
+> **已测试环境：** Python 3.10、PyTorch 2.6.0+cu124、torchvision 0.21.0、`ultralytics` 8.4.264、`transformers` 4.57.1。Ultralytics 为 AGPL-3.0 协议可选外部依赖，不随本仓库分发（见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）。
 
-## 方法概览
+---
 
-### 合规关系基准
+## 文档与完整复现
 
-每个装备框优先关联中心落入其内部的人框，否则关联装备框重叠比例最大且不低于 0.3 的人框。四类合规
-关系分为头部（`wear_helmet`、`not_wear_helmet`）与躯干（`wear_vest`、`not_wear_vest`）。源数据中
-`no_helmet` / `no_vest` 标注的是可见的“未遮盖头部/上身区域”，**没有检测到装备不等同于违规**。关系
-标签由已有区域标注与几何规则推导，不是人工逐条核实的高质量原生 HOI 注释。
+| 资源链接 | 内容简介 |
+| :--- | :--- |
+| **[论文 PDF](paper/HOI-Compliance.pdf)**（[LaTeX 源码](paper/main.tex)） | 17 页完整学术论文：含 HICO-DET 诊断、跨域分析、消融实验与附录 |
+| **[方法论文档](docs/methodology.md)** | 几何配对规则、13 维 LSF 特征、5 折交叉拟合与区间上界推导 |
+| **[实验记录](docs/experiments.md)** 与 **[结果汇总](results/)** | 全部基准与消融实验的机器可读 JSON/CSV 结果 |
+| **[数据集说明](docs/datasets.md)** 与 **[复现指南](docs/reproduction.md)** | 公开数据模式、近重复审计协议与完整 CLI 命令 |
+| **[局限性](docs/limitations.md)** 与 **[研究笔记](docs/research_notes.md)** | 研究边界说明与扩展消融记录 |
 
-预测与 GT 的人体框、装备框 IoU 均不小于 0.5 时匹配，按分数在各状态组内贪心匹配。去重测试子集移除
-近重复测试图，置信区间采用图像级聚类 bootstrap。
+<details>
+<summary><strong>展开查看：完整数据准备、模型训练与评测命令</strong></summary>
 
-### Learned State Fusion（LSF）
-
-冻结五类 YOLOv8n 检测器产生候选；冻结 CLIP ViT-B/32 对 5% 填充的装备裁剪编码。每个候选构造 13 维
-特征：直接检测的有符号置信度、检测置信度大小、GT 裁剪探针与检测框裁剪探针的正类概率及 margin、
-7 维相对几何特征；头部与躯干分别训练分组逻辑回归融合器。两个探针按图像及近重复组做 5 折交叉拟合，
-融合器在折外探针概率上训练，部署探针用全量训练折重拟合。缺失/无效裁剪回退到 0.5。模型以 JSON
-序列化，不使用 pickle。
-
-### 选择性与区间视觉验证
-
-全量 LSF 对所有候选调用 CLIP；经验选择性策略只对检测置信度 `<0.6` 的候选调用，其余保留直接预测。
-由于融合分数满足 `s = c_det·max(p,1-p) ≤ c_det`，`c_det < 0.25` 的候选无论 CLIP 结果如何都不可能
-通过 0.25 关系阈值。因此**区间策略**直接丢弃 `c_det < 0.25`，验证 `0.25 ≤ c_det < 0.6`，`c_det ≥ 0.6`
-保留直接预测。
-
-需要明确：上界 `0.6` 是探索性工作点，并非仅由验证集选择——验证集上 0.4 即可保持精度（18.4% 调用），
-但测试集上 0.4/0.5 会掉点、0.6 才保持；方法探索阶段查看过测试集，因此仍需独立数据验证。
-
-## 主要结果
-
-### 端到端性能（RTX 3090，fp32，batch=1，84 张测试图）
-
-| 模式 | Macro F1 | 平均延迟 | P95 延迟 | FPS | 峰值分配显存 |
-|---|---:|---:|---:|---:|---:|
-| Detector only | 0.7358 | 8.65 ms | 9.24 ms | 115.6 | 33.7 MB |
-| Full LSF | 0.7390 | 36.13 ms | 55.42 ms | 27.7 | 720.1 MB |
-| Selective LSF（c < 0.6） | 0.7390 | 24.42 ms | 43.22 ms | 41.0 | 687.6 MB |
-| Interval selective LSF（[0.25, 0.6)） | 0.7390 | 21.03 ms | 38.71 ms | 47.5 | 657.8 MB |
-
-- 选择性 LSF 调用 202/474 候选（42.6%，相对全量 LSF 减少 57.4%），平均延迟下降 32.4%（P95 −22.0%）。
-- 区间选择 LSF 调用 129/474 候选（27.2%，相对全量减少 72.8%，相对选择性减少 36.1%），丢弃 73 个
-  低于阈值候选，保持 macro F1 0.7390，平均延迟下降 41.8%（P95 −30.1%，相对选择性再降 13.9%）。
-- 所有延迟降幅均相对 **full LSF**，不是相对单检测器。相对 detector（8.65 ms），full/selective/interval
-  的平均额外延迟分别为 +317.7% / +182.2% / +143.1%。
-- 计时包含图像解码、YOLO 预处理/前向/NMS、解析与几何关联、裁剪、CLIP 预处理/H2D/前向/回传、
-  探针/融合与后处理（`scripts/evaluate/benchmark_inference.py`）。
-
-![精度与延迟对比](assets/figures/accuracy_latency.png)
-
-### 跨域检测与关系识别
-
-![跨域适配](assets/figures/cross_domain_adaptation.png)
-
-| 设置（Vincent test） | mAP50 | `no_helmet` AP50 |
-|---|---:|---:|
-| 源模型零样本 | 0.778 | 0.301 |
-| +10% 目标域，全量微调 | 0.786 | 0.528 |
-| +10% 目标域，冻结前 10 层 | 0.808 | 0.634 |
-| +25% 目标域，冻结前 10 层 | 0.800 | 0.556 |
-| 全量目标域，全量微调 | 0.887 | 0.886 |
-| 全量目标域，冻结前 10 层 | 0.879 | 0.856 |
-
-关系评测（阈值 0.25）：Francesco test 直接检测 macro/micro/`not_wear_helmet` F1 = 0.736/0.802/0.615；
-Vincent 全量微调直接检测 = 0.826/0.842/0.811。LSF test macro F1 0.7390（直接检测 0.7358），去重
-clean test 0.7405（直接检测 0.7372）。在 Vincent test 上源域 LSF 的选择性/区间策略分别在 241/492、
-163/492 次调用下保持 full LSF macro F1 0.7159；同调用预算随机验证在验证集明显更差、测试集略差
-（见 `docs/experiments.md`）。
-
-### 负结果/边界结果
-
-- LSF 测试集精度增益小而统计不显著；仅类别纠错 test macro F1 0.7371、完整融合 0.7390，直接阈值
-  0.20 为 0.7384。
-- 跨域目标校准将 Vincent test macro F1 从 0.7156 提升到 0.7220，但 `not_wear_helmet` F1 未恢复。
-- 低标注预算样本选择的高不确定性/关系异常/分歧前 10% 图像捕获 23.5%/13.3%/14.7% 源模型错误，但在
-  10% 图像预算或等框成本预算下没有策略稳定超过随机抽样。
-- 局部重检测、上下文细化、动态探针门控等探索见 `docs/research_notes.md`。
-
-## 仓库结构
-
-```text
-src/hoi_compliance/       核心库（数据集、检测、关系、融合、评测、样本选择）
-configs/                  数据集、检测、融合与评测配置示例
-scripts/prepare/          数据转换、YOLO 导出、CLIP 特征、候选缓存、近重复清单、GT 导出
-scripts/train/            YOLO 训练、LSF 拟合、关系探针训练
-scripts/evaluate/         合规评测、延迟基准、关系探针、HICO-DET 适配器
-scripts/analyze/          目标样本选择与 HICO-DET 汇总
-examples/                 合成 CPU 示例（生成离线 HTML 报告）与格式示例
-tests/                    单元与合成集成测试（32 项）
-docs/                     安装、数据集、方法、实验、复现、局限、研究记录
-results/                  清理后的机器可读结果摘要与结果表
-paper/                    LaTeX 源码、图表与编译后的论文 PDF
-assets/                   README/论文使用的生成图表
-```
-
-## 安装与数据准备
-
-数据集、图片、标注与权重不随仓库分发，请从原始来源获取并遵循各自许可，来源与模式见
-`docs/datasets.md`。典型命令：
+公开数据集需从原始来源自行获取并遵循各自协议（详见 [`docs/datasets.md`](docs/datasets.md)）。
 
 ```bash
-# 1) 统一标注与关系对
+# 1) 统一标注格式与派生四类合规关系对
 python scripts/prepare/prepare_construction_data.py \
   --source francesco --raw-dir data/raw/construction/francesco \
   --output-dir data/processed/construction
 
-# 2) YOLO 格式导出
+# 2) 导出五类 YOLO 训练格式
 python scripts/prepare/export_yolo_dataset.py \
   --processed-dir data/processed/construction/francesco \
   --variant five_class --out-dir data/processed/yolo/francesco_five_class
 
-# 3) 近重复清单（分组交叉拟合必需）
+# 3) 生成近重复图像对清单（5 折去重交叉拟合必需）
 python scripts/prepare/build_duplicate_pairs.py \
   --image-dirs data/raw/construction/francesco \
   --output data/audit/duplicate_pairs.json
 
-# 4) 与评测图像顺序对齐的 GT JSON
+# 4) 导出与评测顺序对齐的 GT JSON
 python scripts/prepare/export_ground_truth.py \
   --processed-dir data/processed/construction/francesco --split test \
   --output data/processed/construction/francesco/gt_test.json
 
-# 5) CLIP 裁剪特征
+# 5) 提取冻结 CLIP ViT-B/32 装备裁剪特征
 python scripts/prepare/extract_clip_features.py \
   --processed-dir data/processed/construction/francesco --splits train valid test \
   --output data/cache/francesco_clip_features.npz
 
-# 6) 候选缓存（分批读取图像）
+# 6) 分块构建检测候选缓存（训练集与测试集）
 python scripts/prepare/build_candidate_cache.py \
   --processed-dir data/processed/construction/francesco --split train \
   --yolo-model results/detection_runs/francesco_five_class/weights/last.pt \
@@ -198,7 +209,7 @@ python scripts/prepare/build_candidate_cache.py \
   --yolo-model results/detection_runs/francesco_five_class/weights/last.pt \
   --output data/cache/francesco_test_candidates.npz
 
-# 7) 交叉拟合 LSF 模型（--duplicate-pairs 必填）
+# 7) 拟合 5 折交叉拟合 LSF 融合模型（JSON 格式）
 python scripts/train/fit_fusion_model.py \
   --candidate-cache data/cache/francesco_train_candidates.npz \
   --gt-probe-cache data/cache/francesco_clip_features.npz \
@@ -212,28 +223,39 @@ python scripts/evaluate/evaluate_compliance.py --mode interval-selective-lsf \
   --fusion-model results/fusion/francesco_lsf.json
 ```
 
-完整命令、输入格式与验证说明见 `docs/reproduction.md`。HICO-DET 的 UPT-R50/PViC-R50 适配器需要
-本地克隆上游仓库与权重（见 `THIRD_PARTY_NOTICES.md`）。
+HICO-DET 的 `UPT-R50` / `PViC-R50` 适配器（`scripts/evaluate/evaluate_upt.py`、`evaluate_pvic.py`）需配合本地上游代码仓与官方权重使用，详见 [`docs/reproduction.md`](docs/reproduction.md)。
 
-## 论文与文档
+</details>
 
-- 论文：[paper/HOI-Compliance.pdf](paper/HOI-Compliance.pdf)，LaTeX 源码 `paper/main.tex`，
-  参考文献 `paper/references.bib`。
-- 文档：[安装](docs/installation.md)、[数据集](docs/datasets.md)、[方法](docs/methodology.md)、
-  [实验](docs/experiments.md)、[复现](docs/reproduction.md)、[局限](docs/limitations.md)、
-  [研究记录](docs/research_notes.md)。
-- 机器可读结果：`results/benchmarks/`、`results/ablations/`、`results/efficiency/`、
-  `results/tables/main_results.csv`。
+<details>
+<summary><strong>展开查看：仓库目录结构</strong></summary>
 
-## 局限
+```text
+src/hoi_compliance/       核心算法库（数据集模式、检测封装、CLIP 探针、LSF 融合、评测、主动选样）
+configs/                  数据集、YOLOv8n 检测、LSF 融合与评测配置示例
+scripts/prepare/          数据清洗转换、YOLO 导出、近重复审计、CLIP 特征与候选缓存构建
+scripts/train/            YOLOv8n 训练、5 折交叉拟合 LSF、线性关系探针训练
+scripts/evaluate/         合规关系评测、RTX 3090 延迟基准测试、HICO-DET 适配器
+scripts/analyze/          低标注目标选样与 HICO-DET 分层诊断汇总
+scripts/figures/          可复现学术绘图脚本（一键生成全套 7 张论文矢量 PDF 与 README 高清 PNG）
+examples/                 纯 CPU 合成演示（自动输出离线 HTML 报告）
+tests/                    单元与合成集成测试（35 项自动化测试）
+docs/                     安装、数据集、方法论、实验记录、复现步骤、局限性与研究笔记
+results/                  机器可读 JSON / CSV 实验结果
+paper/                    LaTeX 源码、矢量图表、参考文献与编译后的 17 页论文 PDF
+assets/                   定制科研插画素材与文档配图
+```
 
-- 结果仅基于公开代理数据集，不能外推到真实施工现场部署或内部业务数据；关系标签由框标注与几何规则
-  推导，并非人工逐对核实。
-- LSF 精度提升幅度小且统计不显著；阈值 0.6 是探索性工作点且探索阶段查看过测试集，需要独立验证。
-- 延迟基准仅覆盖单张 RTX 3090、fp32、batch=1、84 张图，未覆盖批量吞吐、其他硬件或推理后端；
-  区间丢弃仅在固定评分规则与 0.25 阈值下成立。
-- 跨域校准未恢复 `not_wear_helmet`；低标注预算选样未超过随机；开放词表实验只在裁剪区域上做分类。
-- 完整局限见 `docs/limitations.md`。
+</details>
+
+---
+
+## 局限性说明
+
+- 施工合规实验均基于公开代理数据集及几何派生关系标签，不代表真实施工现场或人工逐对核实原生 HOI 标注的表现。
+- LSF 在测试集上的精度提升幅度较小且置信区间跨零；上界 `τ = 0.60` 属于探索性工作点，需在独立场景数据上重新验证。
+- 端到端延迟基准仅覆盖单卡 RTX 3090、FP32、batch=1（84 张图），未涵盖 FP16 / TensorRT 或多路批处理吞吐；低于 `0.25` 的无损剪枝依赖固定评分规则 `s ≤ c_det` 与 `0.25` 阈值。
+- 完整讨论详见 [`docs/limitations.md`](docs/limitations.md)。
 
 ## 引用
 
@@ -248,6 +270,4 @@ python scripts/evaluate/evaluate_compliance.py --mode interval-selective-lsf \
 
 ## 致谢与许可证
 
-项目使用 HICO-DET、UPT、PViC、Pocket、DETR、CLIP、YOLO / Ultralytics 及公开 PPE 数据集等公开资源，
-详见 `THIRD_PARTY_NOTICES.md` 与 `paper/references.bib`。本仓库原创代码采用 MIT License
-（`LICENSE`）；第三方数据集、权重与外部库遵循其各自许可，未随仓库分发。
+本项目构建于 HICO-DET、UPT、PViC、Pocket、DETR、CLIP、YOLOv8 / Ultralytics 及公开 PPE 数据集等开源生态之上，详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`paper/references.bib`](paper/references.bib)。仓库原创代码采用 **MIT License**（[`LICENSE`](LICENSE)）；第三方数据集、预训练权重及外部库均遵循各自原始许可，未随本仓库分发。

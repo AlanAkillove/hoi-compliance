@@ -155,7 +155,7 @@ without one-to-one assignment. Formal relation TP under greedy evaluation is 309
 because matching is one-to-one. The two numbers are stored under distinct keys in
 `results/ablations/learned_state_fusion.json` and should not be mixed.
 
-Direct detector threshold sweep on test: 0.15 → 0.7329; 0.20 → 0.7384; 0.25 → 0.7358; 0.30 → 0.7220;
+Direct detector threshold sweep on test: 0.15 → 0.7329; 0.20 → 0.7384; 0.25 → 0.7358; 0.30 → 0.7202;
 0.35 → 0.7133. The 0.20 threshold is close to full LSF (0.7390), so the practical accuracy advantage
 over a simple threshold adjustment is limited. Note that 0.20 comes from a test threshold sweep and
 is not a fair independently selected baseline; it illustrates the small effect size, not a deployable
