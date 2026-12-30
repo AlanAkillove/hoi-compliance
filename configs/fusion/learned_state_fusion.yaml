@@ -1,0 +1,16 @@
+# Learned State Fusion (cross-fitted protocol used for reported results).
+feature_mode: dual                 # dual | gt | det | none
+probe_regularization_c: 0.03       # GT-crop and detected-crop binary probes
+fusion_regularization_c: 0.5       # group-wise logistic fusion models
+n_folds: 5
+fold_seed: 0
+group_folds: true                  # keep near-duplicate/source groups within a fold
+probe_features: 512                # frozen CLIP ViT-B/32 embedding dimension
+geometry_features: 7
+fusion_input_dim: 13               # direct signed conf, det conf, 4 probe features, 7 geometry
+selective_confidence_threshold: 0.6
+interval_discard_score_threshold: 0.25  # discard candidates with c_det < score threshold (s <= c_det)
+candidate_conf_min: 0.05
+clip_model_id: openai/clip-vit-base-patch32
+unknown_crop_fallback_probability: 0.5
+artifact_format: hoi-compliance.lsf.v1

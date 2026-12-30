@@ -1,0 +1,38 @@
+# Canonical construction-safety relation schema and data layout.
+# Paths are placeholders relative to the user's data directory; datasets are
+# downloaded separately from their original providers (see docs/datasets.md).
+sources:
+  francesco:
+    format: coco
+    raw_dir: data/raw/construction/francesco
+    splits: [train, valid, test]
+  vincent:
+    format: yolo
+    raw_dir: data/raw/construction/vincent_ppe
+    split_dirs:
+      train: train
+      valid: valid
+      test: test
+    class_names: [helmet, no_helmet, no_vest, person, vest]
+  hiennguyen:
+    format: yolo
+    raw_dir: data/raw/construction/hiennguyen_ppe
+    note: used only for crop-level open-vocabulary PPE experiments
+
+classes:
+  five_class: [person, helmet, no_helmet, vest, no_vest]
+  three_region: [person, head, torso]
+
+relations:
+  head: [wear_helmet, not_wear_helmet]
+  torso: [wear_vest, not_wear_vest]
+gear_to_relation:
+  helmet: wear_helmet
+  no_helmet: not_wear_helmet
+  vest: wear_vest
+  no_vest: not_wear_vest
+
+pairing:
+  rule: center_inside_else_overlap
+  min_gear_overlap: 0.3
+  note: "no_helmet/no_vest annotate uncovered head/torso regions; absence of a detection is not a violation"

@@ -1,0 +1,114 @@
+{
+  "config": {
+    "images": 84,
+    "batch": 1,
+    "imgsz": 640,
+    "tau": 0.6,
+    "interval_lower": 0.25,
+    "conf_min": 0.05,
+    "relation_threshold": 0.25,
+    "repeats": 8,
+    "warmup": 1,
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "timing_scope": "per-image wall clock with CUDA synchronization; decode, YOLO, parsing, geometry, crop, CLIP preprocessing/H2D/forward/transfer, probes/fusion, postprocess"
+  },
+  "methods": {
+    "detector": {
+      "mean_ms": 8.651407321199908,
+      "median_ms": 8.591820951551199,
+      "p95_ms": 9.242993220686913,
+      "p99_ms": 10.382171738892788,
+      "min_ms": 7.944243028759956,
+      "max_ms": 13.111485168337822,
+      "fps_from_mean": 115.58813067898701,
+      "n_samples": 672,
+      "peak_allocated_mb": 33.6767578125,
+      "peak_reserved_mb": 60.0,
+      "metrics": {
+        "macro_f1": 0.7357696227686036,
+        "micro_f1": 0.8015564202334631,
+        "nwh_f1": 0.6153846153846154,
+        "matched_pairs": 321
+      }
+    },
+    "full_lsf": {
+      "mean_ms": 36.133875642831086,
+      "median_ms": 32.29805640876293,
+      "p95_ms": 55.420415429398396,
+      "p99_ms": 122.37414213828743,
+      "min_ms": 23.898981977254152,
+      "max_ms": 125.96297822892666,
+      "fps_from_mean": 27.674861392799382,
+      "n_samples": 672,
+      "peak_allocated_mb": 720.056640625,
+      "peak_reserved_mb": 806.0,
+      "metrics": {
+        "macro_f1": 0.7390491652829592,
+        "micro_f1": 0.8020969855832241,
+        "nwh_f1": 0.6341463414634146,
+        "matched_pairs": 318
+      }
+    },
+    "selective_lsf": {
+      "mean_ms": 24.415924481997667,
+      "median_ms": 24.76167446002364,
+      "p95_ms": 43.2167167076841,
+      "p99_ms": 87.66247449442743,
+      "min_ms": 8.340391796082258,
+      "max_ms": 92.5404648296535,
+      "fps_from_mean": 40.956876350814376,
+      "n_samples": 672,
+      "peak_allocated_mb": 687.552734375,
+      "peak_reserved_mb": 806.0,
+      "metrics": {
+        "macro_f1": 0.7390491652829592,
+        "micro_f1": 0.8020969855832241,
+        "nwh_f1": 0.6341463414634146,
+        "matched_pairs": 318
+      },
+      "clip_calls": {
+        "total_candidates": 474,
+        "selected_candidates": 202,
+        "encoded_valid_crops": 202,
+        "call_fraction": 0.42616033755274263
+      }
+    },
+    "interval_selective_lsf": {
+      "mean_ms": 21.03388665446324,
+      "median_ms": 24.053800152614713,
+      "p95_ms": 38.71173500083387,
+      "p99_ms": 56.06795951258391,
+      "min_ms": 8.261968847364187,
+      "max_ms": 59.02126571163535,
+      "fps_from_mean": 47.542330926643416,
+      "n_samples": 672,
+      "peak_allocated_mb": 657.755859375,
+      "peak_reserved_mb": 806.0,
+      "metrics": {
+        "macro_f1": 0.7390491652829592,
+        "micro_f1": 0.8020969855832241,
+        "nwh_f1": 0.6341463414634146,
+        "matched_pairs": 318
+      },
+      "clip_calls": {
+        "total_candidates": 474,
+        "selected_candidates": 129,
+        "discarded_candidates": 73,
+        "encoded_valid_crops": 129,
+        "call_fraction": 0.2721518987341772
+      }
+    }
+  },
+  "derived": {
+    "latency_reduction_selective_vs_full_mean_pct": 32.42926741836575,
+    "latency_reduction_selective_vs_full_p95_pct": 22.020222380434745,
+    "speedup_selective_vs_full": 1.479930676779136,
+    "latency_reduction_interval_vs_full_mean_pct": 41.789010228587706,
+    "latency_reduction_interval_vs_full_p95_pct": 30.14896279485703,
+    "latency_reduction_interval_vs_selective_mean_pct": 13.851770511610434,
+    "speedup_interval_vs_full": 1.7178886734736556,
+    "full_lsf_overhead_vs_detector_mean_pct": 317.6647139741826,
+    "selective_lsf_overhead_vs_detector_mean_pct": 182.21910696734247,
+    "interval_selective_lsf_overhead_vs_detector_mean_pct": 143.12676393030983
+  }
+}

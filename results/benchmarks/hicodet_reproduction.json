@@ -1,0 +1,452 @@
+{
+  "protocol": "Official checkpoints evaluated on HICO-DET test2015 (9,546 valid images); 11-point AP with BoxPairAssociation(min_iou=0.5)",
+  "models": {
+    "upt_r50": {
+      "full_map": 0.31780555690317247,
+      "rare_map": 0.26237185243688593,
+      "non_rare_map": 0.33436367641907627,
+      "num_rare": 138,
+      "error_breakdown": {
+        "images": 9546,
+        "pred_total": 4444070,
+        "tp_at_0.5": 9522,
+        "fp_at_0.5": 3773,
+        "fp_box_match_wrong_class": 2138,
+        "fp_localization_or_pairing": 1635,
+        "fp_class_confusion_ratio": 0.5666578319639544,
+        "fp_localization_ratio": 0.4333421680360456
+      }
+    },
+    "pvic_r50": {
+      "full_map": 0.34837571812592544,
+      "rare_map": 0.32630601461520653,
+      "non_rare_map": 0.3549679672265298,
+      "num_rare": 138,
+      "runtime_seconds": 446.27313590049744,
+      "error_breakdown": {
+        "images": 9546,
+        "pred_total": 8067271,
+        "tp_at_0.5": 10641,
+        "fp_at_0.5": 4589,
+        "fp_box_match_wrong_class": 2482,
+        "fp_localization_or_pairing": 2107,
+        "fp_class_confusion_ratio": 0.5408585748529091,
+        "fp_localization_ratio": 0.4591414251470909
+      }
+    }
+  },
+  "class_ap_distribution": {
+    "UPT-R50": {
+      "default_mAP": 0.31780555690317247,
+      "rare_mAP": 0.26237185243688593,
+      "nonrare_mAP": 0.33436367641907627,
+      "median_ap": 0.294784820493048,
+      "ap_q25": 0.1582105812513097,
+      "ap_q75": 0.45457712772354286,
+      "classes_ap_lt_0.1": 98,
+      "classes_ap_zero": 2
+    },
+    "PViC-R50": {
+      "default_mAP": 0.34837571812592544,
+      "rare_mAP": 0.32630601461520653,
+      "nonrare_mAP": 0.3549679672265298,
+      "median_ap": 0.3324590120992681,
+      "ap_q25": 0.18878913708718206,
+      "ap_q75": 0.4987626251607243,
+      "classes_ap_lt_0.1": 85,
+      "classes_ap_zero": 0
+    }
+  },
+  "comparison": {
+    "improved_classes": 388,
+    "degraded_classes": 210,
+    "mean_delta": 0.03057016122275296,
+    "mean_delta_rare": 0.06393416217832058,
+    "mean_delta_nonrare": 0.020604290807453542,
+    "biggest_gains": [
+      {
+        "hoi_id": 316,
+        "name": "hug elephant",
+        "rare": false,
+        "upt": 0.28519329348438466,
+        "pvic": 0.7785509897738999,
+        "delta": 0.49335769628951526
+      },
+      {
+        "hoi_id": 166,
+        "name": "tag person",
+        "rare": true,
+        "upt": 0.1291524874412575,
+        "pvic": 0.6067340067340068,
+        "delta": 0.4775815192927493
+      },
+      {
+        "hoi_id": 317,
+        "name": "kiss elephant",
+        "rare": true,
+        "upt": 0.38386809269162214,
+        "pvic": 0.8595041322314052,
+        "delta": 0.47563603953978306
+      },
+      {
+        "hoi_id": 222,
+        "name": "smell banana",
+        "rare": true,
+        "upt": 0.2898989898989899,
+        "pvic": 0.7503607503607503,
+        "delta": 0.46046176046176046
+      },
+      {
+        "hoi_id": 161,
+        "name": "greet person",
+        "rare": false,
+        "upt": 0.07976294873400984,
+        "pvic": 0.4896694214876033,
+        "delta": 0.40990647275359343
+      },
+      {
+        "hoi_id": 311,
+        "name": "smell donut",
+        "rare": true,
+        "upt": 0.15754833401892226,
+        "pvic": 0.5342712842712842,
+        "delta": 0.37672295025236197
+      },
+      {
+        "hoi_id": 227,
+        "name": "sign baseball_bat",
+        "rare": true,
+        "upt": 0.10173160173160173,
+        "pvic": 0.4782608695652174,
+        "delta": 0.3765292678336157
+      },
+      {
+        "hoi_id": 8,
+        "name": "wash airplane",
+        "rare": true,
+        "upt": 0.1281304128197816,
+        "pvic": 0.4881148512504445,
+        "delta": 0.3599844384306629
+      },
+      {
+        "hoi_id": 158,
+        "name": "wash motorcycle",
+        "rare": true,
+        "upt": 0.4977756022603351,
+        "pvic": 0.8415977961432507,
+        "delta": 0.34382219388291557
+      },
+      {
+        "hoi_id": 345,
+        "name": "ride giraffe",
+        "rare": true,
+        "upt": 0.4003414425949638,
+        "pvic": 0.7373737373737375,
+        "delta": 0.33703229477877367
+      }
+    ],
+    "biggest_drops": [
+      {
+        "hoi_id": 390,
+        "name": "open microwave",
+        "rare": true,
+        "upt": 0.41682785299806574,
+        "pvic": 0.143801652892562,
+        "delta": -0.2730262001055037
+      },
+      {
+        "hoi_id": 90,
+        "name": "stand_on chair",
+        "rare": true,
+        "upt": 0.27919844616040546,
+        "pvic": 0.03001470074640806,
+        "delta": -0.2491837454139974
+      },
+      {
+        "hoi_id": 407,
+        "name": "clean oven",
+        "rare": true,
+        "upt": 0.6666666666666667,
+        "pvic": 0.4303030303030303,
+        "delta": -0.23636363636363644
+      },
+      {
+        "hoi_id": 126,
+        "name": "wash dog",
+        "rare": false,
+        "upt": 0.7346065699006877,
+        "pvic": 0.530561460348931,
+        "delta": -0.2040451095517567
+      },
+      {
+        "hoi_id": 562,
+        "name": "install traffic_light",
+        "rare": false,
+        "upt": 0.37658961291105447,
+        "pvic": 0.1732109411026239,
+        "delta": -0.20337867180843058
+      },
+      {
+        "hoi_id": 333,
+        "name": "lick fork",
+        "rare": true,
+        "upt": 0.2727272727272727,
+        "pvic": 0.09777015437392796,
+        "delta": -0.17495711835334476
+      },
+      {
+        "hoi_id": 151,
+        "name": "push motorcycle",
+        "rare": false,
+        "upt": 0.42905764891239717,
+        "pvic": 0.2595997661310039,
+        "delta": -0.1694578827813933
+      },
+      {
+        "hoi_id": 220,
+        "name": "peel banana",
+        "rare": false,
+        "upt": 0.2509175448569388,
+        "pvic": 0.08220199426874651,
+        "delta": -0.16871555058819226
+      },
+      {
+        "hoi_id": 509,
+        "name": "hug suitcase",
+        "rare": true,
+        "upt": 0.6363636363636365,
+        "pvic": 0.47186147186147187,
+        "delta": -0.1645021645021646
+      },
+      {
+        "hoi_id": 536,
+        "name": "swing tennis_racket",
+        "rare": false,
+        "upt": 0.6309988600740952,
+        "pvic": 0.46695288153485015,
+        "delta": -0.16404597853924507
+      }
+    ]
+  },
+  "stratified_diagnostics": {
+    "upt_r50": {
+      "pair_recall": {
+        "all": {
+          "gt_pairs": 33405,
+          "tp_at_thr": 9522,
+          "recall": 0.28504714863044456
+        },
+        "obj_small": {
+          "gt_pairs": 2619,
+          "tp_at_thr": 112,
+          "recall": 0.042764413898434515
+        },
+        "obj_medium": {
+          "gt_pairs": 8631,
+          "tp_at_thr": 1807,
+          "recall": 0.20936160352218747
+        },
+        "obj_large": {
+          "gt_pairs": 22155,
+          "tp_at_thr": 7603,
+          "recall": 0.3431730986233356
+        },
+        "person_small": {
+          "gt_pairs": 12578,
+          "tp_at_thr": 2150,
+          "recall": 0.17093337573541104
+        },
+        "person_large": {
+          "gt_pairs": 20827,
+          "tp_at_thr": 7372,
+          "recall": 0.3539636049359005
+        },
+        "person_occ": {
+          "gt_pairs": 10815,
+          "tp_at_thr": 2383,
+          "recall": 0.22034211742949608
+        },
+        "person_noocc": {
+          "gt_pairs": 22590,
+          "tp_at_thr": 7139,
+          "recall": 0.316024789729969
+        },
+        "obj_occ": {
+          "gt_pairs": 10372,
+          "tp_at_thr": 2185,
+          "recall": 0.2106633243347474
+        },
+        "obj_noocc": {
+          "gt_pairs": 23033,
+          "tp_at_thr": 7337,
+          "recall": 0.318542960100725
+        }
+      },
+      "image_level_map50": {
+        "single_person": {
+          "group": "single_person",
+          "images": 6106,
+          "gt_pairs": 12734,
+          "classes_with_gt": 594,
+          "mAP": 0.3849078416824341
+        },
+        "two_persons": {
+          "group": "two_persons",
+          "images": 1727,
+          "gt_pairs": 5559,
+          "classes_with_gt": 498,
+          "mAP": 0.38535022735595703
+        },
+        "crowd_3plus": {
+          "group": "crowd_3plus",
+          "images": 1713,
+          "gt_pairs": 15112,
+          "classes_with_gt": 404,
+          "mAP": 0.29270797967910767
+        },
+        "images_with_person_occ": {
+          "group": "images_with_person_occ",
+          "images": 2385,
+          "gt_pairs": 15762,
+          "classes_with_gt": 497,
+          "mAP": 0.3113202452659607
+        },
+        "images_without_person_occ": {
+          "group": "images_without_person_occ",
+          "images": 7161,
+          "gt_pairs": 17643,
+          "classes_with_gt": 599,
+          "mAP": 0.3590068519115448
+        }
+      }
+    },
+    "pvic_r50": {
+      "pair_recall": {
+        "all": {
+          "gt_pairs": 33405,
+          "tp_at_thr": 10641,
+          "recall": 0.31854512797485407
+        },
+        "obj_small": {
+          "gt_pairs": 2619,
+          "tp_at_thr": 123,
+          "recall": 0.046964490263459335
+        },
+        "obj_medium": {
+          "gt_pairs": 8631,
+          "tp_at_thr": 2020,
+          "recall": 0.2340400880546866
+        },
+        "obj_large": {
+          "gt_pairs": 22155,
+          "tp_at_thr": 8498,
+          "recall": 0.3835703001579779
+        },
+        "person_small": {
+          "gt_pairs": 12578,
+          "tp_at_thr": 2468,
+          "recall": 0.1962156145651137
+        },
+        "person_large": {
+          "gt_pairs": 20827,
+          "tp_at_thr": 8173,
+          "recall": 0.3924232966821914
+        },
+        "person_occ": {
+          "gt_pairs": 10815,
+          "tp_at_thr": 2690,
+          "recall": 0.2487286176606565
+        },
+        "person_noocc": {
+          "gt_pairs": 22590,
+          "tp_at_thr": 7951,
+          "recall": 0.3519698981850376
+        },
+        "obj_occ": {
+          "gt_pairs": 10372,
+          "tp_at_thr": 2423,
+          "recall": 0.23360971847281142
+        },
+        "obj_noocc": {
+          "gt_pairs": 23033,
+          "tp_at_thr": 8218,
+          "recall": 0.3567924282551122
+        }
+      },
+      "image_level_map50": {
+        "single_person": {
+          "group": "single_person",
+          "images": 6106,
+          "gt_pairs": 12734,
+          "classes_with_gt": 594,
+          "mAP": 0.4147191047668457
+        },
+        "two_persons": {
+          "group": "two_persons",
+          "images": 1727,
+          "gt_pairs": 5559,
+          "classes_with_gt": 498,
+          "mAP": 0.4126220941543579
+        },
+        "crowd_3plus": {
+          "group": "crowd_3plus",
+          "images": 1713,
+          "gt_pairs": 15112,
+          "classes_with_gt": 404,
+          "mAP": 0.3060374855995178
+        },
+        "images_with_person_occ": {
+          "group": "images_with_person_occ",
+          "images": 2385,
+          "gt_pairs": 15762,
+          "classes_with_gt": 497,
+          "mAP": 0.3359047770500183
+        },
+        "images_without_person_occ": {
+          "group": "images_without_person_occ",
+          "images": 7161,
+          "gt_pairs": 17643,
+          "classes_with_gt": 599,
+          "mAP": 0.38742947578430176
+        }
+      }
+    }
+  },
+  "score_prior_exponent_audit": {
+    "0.0": {
+      "mAP": 0.06781223857494306,
+      "rare_mAP": 0.05321333013571602,
+      "nonrare_mAP": 0.07217295148536153
+    },
+    "0.5": {
+      "mAP": 0.2730727744756666,
+      "rare_mAP": 0.1920861629479174,
+      "nonrare_mAP": 0.2972635805164228
+    },
+    "1.0": {
+      "mAP": 0.30638940922296864,
+      "rare_mAP": 0.24346677974868874,
+      "nonrare_mAP": 0.3251844803646367
+    },
+    "1.5": {
+      "mAP": 0.3133335941309652,
+      "rare_mAP": 0.2549434462159651,
+      "nonrare_mAP": 0.3307748071445366
+    },
+    "2.0": {
+      "mAP": 0.31677624644632846,
+      "rare_mAP": 0.2607193662853676,
+      "nonrare_mAP": 0.33352050935155053
+    },
+    "2.8": {
+      "mAP": 0.31780555690317247,
+      "rare_mAP": 0.26237185243688593,
+      "nonrare_mAP": 0.33436367641907627
+    },
+    "3.5": {
+      "mAP": 0.3171788861545908,
+      "rare_mAP": 0.2634682057821665,
+      "nonrare_mAP": 0.3332223361359643
+    }
+  }
+}

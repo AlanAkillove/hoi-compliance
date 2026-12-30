@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this repository or its benchmark, please cite the project report."
+title: "When Is Visual Verification Worth Its Cost? An Empirical Study of PPE Compliance Recognition"
+type: software
+authors:
+  - family-names: "Zheng"
+    given-names: "Jianqiu"
+year: 2026
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/AlanAkillove/hoi-compliance"
+keywords:
+  - human-object interaction
+  - construction safety
+  - PPE compliance
+  - vision-language models
+  - selective inference

@@ -1,0 +1,11 @@
+# Four-class compliance relation evaluation protocol.
+relations: [wear_helmet, not_wear_helmet, wear_vest, not_wear_vest]
+groups:
+  head: [wear_helmet, not_wear_helmet]
+  torso: [wear_vest, not_wear_vest]
+match_iou_threshold: 0.5
+score_threshold: 0.25
+bootstrap_samples: 2000
+bootstrap_seed: 7
+bootstrap_unit: image
+modes: [detector, full-lsf, selective-lsf, interval-selective-lsf]

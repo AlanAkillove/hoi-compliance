@@ -1,0 +1,134 @@
+{
+  "description": "Two public PPE datasets harmonized to a five-class detector schema and four compliance relations; relation labels are derived from existing region annotations and geometric association, not manually verified native HOI labels.",
+  "relation_definitions": {
+    "wear_helmet": "head region annotated as helmet",
+    "not_wear_helmet": "uncovered head region annotated as no_helmet; detection absence is not treated as a violation",
+    "wear_vest": "torso region annotated as vest",
+    "not_wear_vest": "uncovered torso region annotated as no_vest; detection absence is not treated as a violation"
+  },
+  "pair_construction_rule": "Associate each equipment box to the person box containing its center, otherwise the person with largest overlap fraction >= 0.3.",
+  "datasets": {
+    "francesco": {
+      "splits": {
+        "train": {
+          "pairs": 3896,
+          "rel_wear_helmet": 2012,
+          "center_inside": 3884,
+          "full_overlap": 2740,
+          "rel_wear_vest": 1061,
+          "rel_not_wear_vest": 735,
+          "rel_not_wear_helmet": 88,
+          "conflicting_person_groups": 8,
+          "image_count": 958
+        },
+        "valid": {
+          "pairs": 457,
+          "rel_wear_helmet": 217,
+          "center_inside": 457,
+          "full_overlap": 331,
+          "rel_wear_vest": 141,
+          "rel_not_wear_vest": 88,
+          "rel_not_wear_helmet": 11,
+          "conflicting_person_groups": 2,
+          "image_count": 115
+        },
+        "test": {
+          "pairs": 370,
+          "rel_wear_vest": 120,
+          "center_inside": 370,
+          "full_overlap": 262,
+          "rel_wear_helmet": 173,
+          "rel_not_wear_helmet": 24,
+          "rel_not_wear_vest": 53,
+          "conflicting_person_groups": 0,
+          "image_count": 84
+        }
+      },
+      "raw_image_counts": {
+        "train": 997,
+        "valid": 119,
+        "test": 90
+      },
+      "classes": [
+        "person",
+        "helmet",
+        "no_helmet",
+        "vest",
+        "no_vest"
+      ]
+    },
+    "vincent": {
+      "splits": {
+        "train": {
+          "pairs": 12939,
+          "rel_not_wear_helmet": 1130,
+          "center_inside": 12888,
+          "full_overlap": 10356,
+          "rel_not_wear_vest": 2615,
+          "rel_wear_helmet": 5904,
+          "rel_wear_vest": 3290,
+          "conflicting_person_groups": 34,
+          "image_count": 3310
+        },
+        "valid": {
+          "pairs": 644,
+          "rel_not_wear_helmet": 57,
+          "center_inside": 643,
+          "full_overlap": 463,
+          "rel_not_wear_vest": 132,
+          "rel_wear_helmet": 296,
+          "rel_wear_vest": 159,
+          "conflicting_person_groups": 0,
+          "image_count": 160
+        },
+        "test": {
+          "pairs": 381,
+          "rel_not_wear_helmet": 35,
+          "center_inside": 379,
+          "full_overlap": 256,
+          "rel_not_wear_vest": 78,
+          "rel_wear_helmet": 182,
+          "rel_wear_vest": 86,
+          "conflicting_person_groups": 0,
+          "image_count": 97
+        }
+      },
+      "raw_image_counts": {
+        "train": 3447,
+        "valid": 164,
+        "test": 101
+      },
+      "classes": [
+        "person",
+        "helmet",
+        "no_helmet",
+        "vest",
+        "no_vest"
+      ]
+    },
+    "hiennguyen_open_vocabulary": {
+      "train_images": 9004,
+      "test_images": 2217,
+      "classes": [
+        "helmet",
+        "vest",
+        "goggles",
+        "mask",
+        "glove",
+        "shoes"
+      ],
+      "note": "Crop-level open-vocabulary PPE classification only; no person boxes and no 'not wearing' classes."
+    }
+  },
+  "duplicate_audit": {
+    "combined_strong_near_duplicate_pairs_francesco_vincent": 279,
+    "excluded_francesco_test_images": 5,
+    "excluded_vincent_test_images": 18,
+    "hiennguyen": {
+      "exact_duplicate_test_images": 1,
+      "strong_near_duplicate_pairs": 422,
+      "contaminated_test_images": 309,
+      "contaminated_fraction": 0.13937753721244925
+    }
+  }
+}

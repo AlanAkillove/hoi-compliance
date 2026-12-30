@@ -1,0 +1,551 @@
+{
+  "setup": {
+    "dataset": "Vincent train internal split (no use of Vincent test for selection)",
+    "dev_images": 664,
+    "pool_images": 2646,
+    "dev_pairs": 2537,
+    "pool_pairs": 10402,
+    "dev_nwh_pairs": 246,
+    "pool_nwh_pairs": 884,
+    "budget_10pct_images": 265,
+    "grouping": "near-duplicate image groups via filename prefix and strong duplicate pairs"
+  },
+  "source_zero_shot_dev": {
+    "mAP50": 0.7657201113371391,
+    "mAP50_95": 0.36772668119615104,
+    "no_helmet_AP50": 0.3202937946587673,
+    "relation_macro_f1": 0.6622595348291225,
+    "relation_micro_f1": 0.7719228474845894,
+    "not_wear_helmet_f1": 0.254957507082153
+  },
+  "diagnostic_enrichment": {
+    "source_errors_total": 2142,
+    "source_nwh_errors_total": 737,
+    "features": {
+      "uncertainty": {
+        "selected_frac": 0.1,
+        "error_capture": 0.23482726423902894,
+        "nwh_error_capture": 0.2225237449118046,
+        "mean_error_per_selected_image": 1.5196374622356494,
+        "hard_image_rate": 0.7220543806646526,
+        "nwh_pairs_selected": 191
+      },
+      "relation_anomaly": {
+        "selected_frac": 0.1,
+        "error_capture": 0.1330532212885154,
+        "nwh_error_capture": 0.1451831750339213,
+        "mean_error_per_selected_image": 0.8610271903323263,
+        "hard_image_rate": 0.47129909365558914,
+        "nwh_pairs_selected": 120
+      },
+      "disagreement": {
+        "selected_frac": 0.1,
+        "error_capture": 0.14705882352941177,
+        "nwh_error_capture": 0.310719131614654,
+        "mean_error_per_selected_image": 0.9516616314199395,
+        "hard_image_rate": 0.5709969788519638,
+        "nwh_pairs_selected": 268,
+        "definition": "mean over detected gear candidates of P(CLIP probe state != YOLO direct state)"
+      }
+    },
+    "random_top10_expected": {
+      "error_capture_mean": 0.10024276377217553,
+      "nwh_error_capture_mean": 0.10052917232021709
+    }
+  },
+  "image_budget_10pct_results": [
+    {
+      "strategy": "random",
+      "n_seeds": 5,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.8373169953635256,
+        "std": 0.006883279401843177
+      },
+      "mAP50_95": {
+        "mean": 0.43886525253098985,
+        "std": 0.00360974949276026
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6287010876559094,
+        "std": 0.04309399457606964
+      },
+      "relation_macro_f1": {
+        "mean": 0.7594710179350298,
+        "std": 0.0051534855309703425
+      },
+      "relation_micro_f1": {
+        "mean": 0.8001422417907159,
+        "std": 0.002717861335480267
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6215667872002955,
+        "std": 0.025890645056463425
+      },
+      "mean_cost": {
+        "boxes": 1605.8,
+        "persons": 578.0,
+        "pairs": 1003.0,
+        "nwh_pairs": 81.8
+      }
+    },
+    {
+      "strategy": "uncertainty",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.773815159377056,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.36967192027677986,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6840009973088813,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7052268015760721,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.735148023047884,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6666666666666667,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1458.0,
+        "persons": 616.0,
+        "pairs": 825.0,
+        "nwh_pairs": 159.0
+      }
+    },
+    {
+      "strategy": "clip_kcenter",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.8421637134640818,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.42256670453893713,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6430937286422848,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7538678317727643,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.802032367331577,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.5751633986928104,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1890.0,
+        "persons": 692.0,
+        "pairs": 1162.0,
+        "nwh_pairs": 175.0
+      }
+    },
+    {
+      "strategy": "yolo_clip_disagreement",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.8295152758746344,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.41503629766770067,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.7105413500792286,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7385717786724528,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7748447204968943,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6430062630480167,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1238.0,
+        "persons": 482.0,
+        "pairs": 736.0,
+        "nwh_pairs": 223.0
+      }
+    },
+    {
+      "strategy": "relation_anomaly",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.819839147922694,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.4122960606656427,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6744193378202953,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7544257076337455,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7853778029018278,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6723044397463002,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 991.0,
+        "persons": 408.0,
+        "pairs": 574.0,
+        "nwh_pairs": 111.0
+      }
+    },
+    {
+      "strategy": "uncertainty_diversity",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.8163206017889975,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.40183316424992827,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.7037432015809616,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7472741673427085,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7765108323831243,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6996047430830039,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1586.0,
+        "persons": 651.0,
+        "pairs": 915.0,
+        "nwh_pairs": 200.0
+      }
+    },
+    {
+      "strategy": "uncertainty_diversity_anomaly",
+      "n_seeds": 1,
+      "images": 265.0,
+      "mAP50": {
+        "mean": 0.8177681953132169,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.40436316275094847,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6517638913657896,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7545896989704677,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7830489405587849,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6734279918864098,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1352.0,
+        "persons": 563.0,
+        "pairs": 771.0,
+        "nwh_pairs": 188.0
+      }
+    }
+  ],
+  "equal_box_cost_results": [
+    {
+      "strategy": "random",
+      "n_seeds": 5,
+      "images": 251.0,
+      "mAP50": {
+        "mean": 0.8325281958115696,
+        "std": 0.008500395572553898
+      },
+      "mAP50_95": {
+        "mean": 0.4328447774530626,
+        "std": 0.007559362482633933
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6288186297519232,
+        "std": 0.034628100438808145
+      },
+      "relation_macro_f1": {
+        "mean": 0.7592432393493348,
+        "std": 0.009650450622707397
+      },
+      "relation_micro_f1": {
+        "mean": 0.801813221783003,
+        "std": 0.00253933048113614
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6087850625810568,
+        "std": 0.039841138086916104
+      },
+      "mean_cost": {
+        "boxes": 1603.6,
+        "persons": 570.6,
+        "pairs": 1006.8,
+        "nwh_pairs": 93.2
+      }
+    },
+    {
+      "strategy": "uncertainty",
+      "n_seeds": 1,
+      "images": 289.0,
+      "mAP50": {
+        "mean": 0.7872791450213189,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.37835272753938626,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6991150006669551,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7108519456214732,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.743369890329013,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6654135338345863,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1600.0,
+        "persons": 674.0,
+        "pairs": 905.0,
+        "nwh_pairs": 166.0
+      }
+    },
+    {
+      "strategy": "clip_kcenter",
+      "n_seeds": 1,
+      "images": 220.0,
+      "mAP50": {
+        "mean": 0.8320542976881871,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.4236836881561497,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.5957966278216675,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7571096972549538,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.8052880075542965,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.577006507592191,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1579.0,
+        "persons": 580.0,
+        "pairs": 970.0,
+        "nwh_pairs": 171.0
+      }
+    },
+    {
+      "strategy": "yolo_clip_disagreement",
+      "n_seeds": 1,
+      "images": 312.0,
+      "mAP50": {
+        "mean": 0.8215477184241653,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.41769243573248516,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6488696930481884,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7568773560754367,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7903103709311127,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6531440162271805,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1604.0,
+        "persons": 621.0,
+        "pairs": 962.0,
+        "nwh_pairs": 278.0
+      }
+    },
+    {
+      "strategy": "relation_anomaly",
+      "n_seeds": 1,
+      "images": 348.0,
+      "mAP50": {
+        "mean": 0.8189240335698619,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.414646900593676,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6332507138215077,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7517631980906612,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7851397931826885,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6639344262295083,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1606.0,
+        "persons": 652.0,
+        "pairs": 930.0,
+        "nwh_pairs": 263.0
+      }
+    },
+    {
+      "strategy": "uncertainty_diversity",
+      "n_seeds": 1,
+      "images": 266.0,
+      "mAP50": {
+        "mean": 0.8110511865840332,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.40222111318030535,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.6855496317497434,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7510738532007768,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7773972602739727,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.7016129032258064,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1594.0,
+        "persons": 655.0,
+        "pairs": 919.0,
+        "nwh_pairs": 200.0
+      }
+    },
+    {
+      "strategy": "uncertainty_diversity_anomaly",
+      "n_seeds": 1,
+      "images": 299.0,
+      "mAP50": {
+        "mean": 0.8273630947844364,
+        "std": 0.0
+      },
+      "mAP50_95": {
+        "mean": 0.4181637133001586,
+        "std": 0.0
+      },
+      "no_helmet_AP50": {
+        "mean": 0.663240894103259,
+        "std": 0.0
+      },
+      "relation_macro_f1": {
+        "mean": 0.7566995848299873,
+        "std": 0.0
+      },
+      "relation_micro_f1": {
+        "mean": 0.7892342683851403,
+        "std": 0.0
+      },
+      "not_wear_helmet_f1": {
+        "mean": 0.6516393442622951,
+        "std": 0.0
+      },
+      "mean_cost": {
+        "boxes": 1589.0,
+        "persons": 656.0,
+        "pairs": 905.0,
+        "nwh_pairs": 221.0
+      }
+    }
+  ],
+  "conclusion": "No selection strategy consistently outperformed random sampling on overall mAP50 and relation macro F1; some strategies traded normal-class performance for higher not_wear_helmet F1/recall. Budget extension (5%/25%) was not run after this negative/ boundary result."
+}

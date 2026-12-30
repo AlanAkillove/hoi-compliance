@@ -1,0 +1,19 @@
+# YOLOv8n five-class construction PPE detector (verified configuration).
+model: yolov8n.pt
+data: data/processed/yolo/construction_five_class/data.yaml
+output_dir: results/detection_runs
+run_name: ppe_yolov8n_five_class
+epochs: 40
+imgsz: 640
+batch: 16
+seed: 0
+workers: 4
+device: "0"
+
+# Cross-domain target fine-tuning variants reported in the paper:
+fine_tuning:
+  target_fraction_10pct_full: {fraction: 0.10, freeze: null, epochs: 10, seed: 0}
+  target_fraction_10pct_frozen10: {fraction: 0.10, freeze: 10, epochs: 20, seed: 0}
+  target_fraction_25pct_frozen10: {fraction: 0.25, freeze: 10, epochs: 20, seed: 0}
+  target_full_frozen10: {fraction: 1.0, freeze: 10, epochs: 20, seed: 0}
+  target_full: {fraction: 1.0, freeze: null, epochs: 10, seed: 0}
