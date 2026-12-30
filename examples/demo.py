@@ -197,7 +197,7 @@ def write_figures(fig_dir: Path, metrics: dict) -> None:
     body = [
         '<text x="24" y="28" font-size="12" font-weight="700" fill="#2C5978">SYNTHETIC METRICS &amp; CLIP VERIFICATION BUDGET (MOCK DATA)</text>',
         '<text x="195" y="54" font-size="11" font-weight="700" fill="#1A2332">Synthetic Macro F1</text>',
-        '<text x="535" y="54" font-size="11" font-weight="700" fill="#1A2332">Mock CLIP Candidate Calls</text>',
+        '<text x="535" y="54" font-size="11" font-weight="700" fill="#1A2332">Mock CLIP-Encoded Crops</text>',
         '<line x1="195" y1="64" x2="195" y2="232" stroke="#D4DCE6" stroke-width="1"/>',
         '<line x1="535" y1="64" x2="535" y2="232" stroke="#D4DCE6" stroke-width="1"/>',
     ]
@@ -296,14 +296,14 @@ pre{{background:var(--surf);border:1px solid var(--border);border-radius:8px;pad
 <div class="kpis">
   <div class="kpi"><div class="kpi-label">Synthetic Pairs</div><div class="kpi-val">{metrics['n_gt_pairs']}</div><div class="kpi-sub">{metrics['n_images']} synthetic images</div></div>
   <div class="kpi jade"><div class="kpi-label">Interval Macro F1</div><div class="kpi-val">{iv['macro_f1']:.4f}</div><div class="kpi-sub">Matches Full LSF ({full['macro_f1']:.4f})</div></div>
-  <div class="kpi coral"><div class="kpi-label">Mock CLIP Savings</div><div class="kpi-val">−{call_red:.1f}%</div><div class="kpi-sub">{iv['clip_calls']}/{full['clip_calls']} calls · {iv['discarded']} pruned</div></div>
+  <div class="kpi coral"><div class="kpi-label">Mock CLIP Savings</div><div class="kpi-val">−{call_red:.1f}%</div><div class="kpi-sub">{iv['clip_calls']}/{full['clip_calls']} crops · {iv['discarded']} pruned</div></div>
 </div>
 <h2>1. Interval Verification Pipeline</h2>
 <div class="fig-card"><img src="figures/pipeline.svg" alt="Synthetic pipeline"></div>
 <h2>2. Synthetic Mode Comparison</h2>
 <div class="fig-card"><img src="figures/metrics.svg" alt="Synthetic metrics"></div>
 <table>
-  <thead><tr><th>Mode</th><th>Macro F1</th><th>Micro F1</th><th>NWH F1</th><th>CLIP Calls</th><th>Call Share</th><th>Pruned</th></tr></thead>
+  <thead><tr><th>Mode</th><th>Macro F1</th><th>Micro F1</th><th>NWH F1</th><th>Encoded Crops</th><th>Crop Share</th><th>Pruned</th></tr></thead>
   <tbody>{''.join(rows)}</tbody>
 </table>
 <h2>3. Sample Candidate Routing Decisions</h2>

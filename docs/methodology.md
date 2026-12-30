@@ -18,6 +18,11 @@ fraction at least $0.3$; otherwise it is unattached. A relation pair is formed b
 box, equipment box, and the relation determined by the equipment class (`helmet` → `wear_helmet`,
 `no_helmet` → `not_wear_helmet`, `vest` → `wear_vest`, `no_vest` → `not_wear_vest`).
 
+Because the public PPE datasets provide object boxes rather than independent manual person–equipment
+pairing annotations, ground-truth relation pairs are derived with this same geometric rule. Label
+generation and inference-time association are therefore coupled, so low observed pairing error under
+this protocol does not by itself prove that real-world crowded association is solved.
+
 ## 2. Relation-level evaluation
 
 Relations are split into head group $\{\text{wear\_helmet}, \text{not\_wear\_helmet}\}$ and torso
@@ -115,22 +120,25 @@ intercepts), avoiding pickle. The implementation is in `hoi_compliance.fusion`.
 
 ## 5. Selective and interval visual verification
 
-Full LSF encodes every candidate with CLIP. The empirical selective policy applies visual verification
-only when
+Full LSF encodes every candidate crop with CLIP. The empirical selective policy applies visual
+verification only when
 
 $$
 c_{\mathrm{det}} < \tau, \qquad \tau = 0.6,
 $$
 
-and keeps the detector relation and score for $c_{\mathrm{det}} \ge \tau$. The candidate call fraction
-is the fraction of candidate rows passing this test; the encoded call fraction additionally counts
-only candidates yielding a valid crop. For the Francesco test cache: 202/474 candidates (42.6%) are
-selected, i.e., 57.4% fewer CLIP-encoded candidate crops relative to full LSF.
+and keeps the detector relation and score for $c_{\mathrm{det}} \ge \tau$. The verified-candidate
+fraction is the share of candidate rows passing this test; the encoded-crop fraction additionally
+counts only candidates yielding a valid crop. During end-to-end GPU inference, all selected valid
+crops within an image are batched into a single per-image CLIP forward pass, so the reported crop
+counts measure candidate encoding workload rather than individual forward passes. For the Francesco
+test cache: 202/474 candidate crops (42.6%) are selected, i.e., 57.4% fewer CLIP-encoded candidate
+crops relative to full LSF.
 
 **Threshold caveat.** The upper threshold $\tau=0.6$ is an exploratory operating point, not a
-validation-only choice. Validation preserves macro F1 down to $\tau=0.4$ (18.4% calls), while test
-accuracy degraded at 0.4/0.5 and was preserved from 0.6. Test results were consulted during method
-exploration; independent validation is needed.
+validation-only choice. Validation preserves macro F1 down to $\tau=0.4$ (18.4% encoded crops),
+while test accuracy degraded at 0.4/0.5 and was preserved from 0.6. Test results were consulted
+during method exploration; independent validation is needed.
 
 ### Interval policy
 
@@ -141,13 +149,14 @@ s = c_{\mathrm{det}} \cdot \max(p, 1-p) \le c_{\mathrm{det}},
 $$
 
 because $1/2 \le \max(p, 1-p) \le 1$. Therefore a candidate with $c_{\mathrm{det}} < \delta$ can never
-pass a relation threshold $\delta$ (default 0.25), regardless of CLIP output. We discard such candidates
-without calling CLIP, verify only the interval $\delta \le c_{\mathrm{det}} < \tau$, and keep direct
-predictions for $c_{\mathrm{det}} \ge \tau$. Discarded candidates receive score 0; their relation label is
-never emitted above threshold. On Francesco test this leaves 129/474 calls (27.2%; 73 discarded, 36.1%
-fewer calls than selective LSF), and on validation 134/510 calls (58 discarded). The property is exact
-for the fixed score rule and threshold; changing the threshold or scoring rule requires recomputing
-the lower bound.
+pass a relation threshold $\delta$ (default 0.25), regardless of CLIP output. We prune such candidates
+before cropping or CLIP encoding, verify only the interval $\delta \le c_{\mathrm{det}} < \tau$, and
+keep direct predictions for $c_{\mathrm{det}} \ge \tau$. Pruned candidates receive score 0 and are
+never emitted above threshold. On Francesco test this leaves 129/474 CLIP-encoded crops (27.2%; 73
+pruned, 36.1% fewer encoded crops than selective-only and 72.8% fewer than full LSF), and on
+validation 134/510 crops (58 pruned). Lower-bound pruning ($c_{\mathrm{det}} < \delta$) is provably
+safe for the fixed score rule and compatible threshold, whereas high-confidence bypass
+($c_{\mathrm{det}} \ge \tau$) is an empirical routing choice without a universal lossless guarantee.
 
 ## 6. End-to-end latency definition
 
@@ -157,13 +166,13 @@ synchronization before/after each image. The timed scope includes:
 - JPEG decode and RGB conversion;
 - YOLOv8n preprocessing, forward pass, NMS, and output parsing;
 - person–equipment geometry association;
-- padded crop extraction (only for candidates requiring visual verification in selective mode);
-- CLIP processor preprocessing, host-to-device transfer, forward pass, and CPU transfer;
+- padded crop extraction (only for candidates requiring visual verification in selective/interval mode);
+- CLIP processor preprocessing, host-to-device transfer, per-image batched forward pass, and CPU transfer;
 - probe/fusion computations and relation post-processing.
 
-The script reports mean, median, P95, P99, min/max latency, FPS from mean latency, peak CUDA memory
-allocated/reserved, and CLIP invocation statistics. It does not estimate FLOPs or substitute candidate
-counts for timing.
+The script reports mean, median, P95, 99th-percentile (P99) tail latency, min/max latency, FPS from
+mean latency, peak CUDA memory allocated/reserved, and CLIP-encoded candidate crop statistics. It
+does not estimate FLOPs or substitute candidate counts for timing.
 
 ## 7. Low-label target-domain selection features
 

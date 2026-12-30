@@ -163,7 +163,7 @@ alternative chosen without test inspection.
 
 ### 5.3 Selective and interval CLIP inference
 
-| Threshold τ | Valid call fraction / macro F1 | Test call fraction / macro F1 |
+| Threshold τ | Valid encoded-crop share / macro F1 | Test encoded-crop share / macro F1 |
 |---:|---|---|
 | Full (all) | 1.000 / 0.8549 | 1.000 / 0.7390 |
 | 0.2 | 0.104 / 0.8190 | 0.122 / 0.7358 |
@@ -175,31 +175,33 @@ alternative chosen without test inspection.
 | 0.8 | 0.751 / 0.8549 | 0.789 / 0.7390 |
 
 **Threshold 0.6 is an exploratory operating point, not selected solely on validation.** Validation
-preserves macro F1 down to τ=0.4 (18.4% calls), which would be the natural validation-only minimum;
-test accuracy degraded at 0.4/0.5 and was preserved from 0.6. Because the test sweep was consulted
-during method exploration, 0.6 requires independent validation. Other learned benefit predictors
-did not outperform the simple threshold; a dynamic quality-aware probe gate gave valid 0.8555 / test
-0.7309 and was not adopted.
+preserves macro F1 down to τ=0.4 (18.4% encoded crops), which would be the natural validation-only
+minimum; test accuracy degraded at 0.4/0.5 and was preserved from 0.6. Because the test sweep was
+consulted during method exploration, 0.6 requires independent validation. Other learned benefit
+predictors did not outperform the simple threshold; a dynamic quality-aware probe gate gave valid
+0.8555 / test 0.7309 and was not adopted.
 
-**Interval policy.** Since the fused score satisfies `s = c_det * max(p, 1-p) <= c_det`, any candidate
-with `c_det < 0.25` cannot pass the 0.25 relation threshold regardless of CLIP output. Discarding it
-before CLIP is mathematically lossless under the fixed scoring rule and threshold. On test, 73/474
-candidates have `c_det < 0.25`; verifying only `[0.25, 0.6)` calls CLIP for 129/474 candidates
-(27.2%; 72.8% fewer than full, 36.1% fewer than selective). Metrics remain identical to full LSF on
-valid (0.8549; 134/510 calls, discarding 58) and test (0.7390; 129/474 calls, discarding 73).
+**Interval policy.** Because the fused score satisfies `s = c_det * max(p, 1-p) <= c_det`, any
+candidate with `c_det < 0.25` cannot pass the 0.25 relation threshold regardless of CLIP output.
+Pruning it before cropping and CLIP encoding is provably safe under the fixed scoring rule and
+compatible threshold. By contrast, high-confidence bypass (`c_det >= 0.60`) is an empirical routing
+choice without a universal lossless guarantee. On test, 73/474 candidates have `c_det < 0.25`;
+verifying only `[0.25, 0.60)` encodes 129/474 candidate crops with CLIP (27.2%; 72.8% fewer than
+full LSF, 36.1% fewer than selective-only). Measured macro F1 is preserved relative to full LSF on
+valid (0.8549; 134/510 crops, 58 pruned) and test (0.7390; 129/474 crops, 73 pruned).
 
-**Random-verification controls (20 seeds).** At the same CLIP call budget, uniform random candidate
-selection is worse:
-- Valid: selective (192 calls) 0.8549 vs random 0.8357±0.0122 (nwh 0.800 vs 0.7284±0.0469);
-  interval (134 calls with discard) 0.8549 vs random 0.8318±0.0133 (nwh 0.800 vs 0.7144±0.0525).
-- Test: selective (202 calls) 0.7390 vs random 0.7369±0.0051 (nwh 0.6341 vs 0.6224±0.0201);
-  interval (129 calls with discard) 0.7390 vs random 0.7384±0.0049 (nwh 0.6341 vs 0.6278±0.0164).
+**Random-verification controls (20 seeds).** At the same CLIP-encoded crop budget, uniform random
+candidate selection is worse:
+- Valid: selective (192 crops) 0.8549 vs random 0.8357±0.0122 (nwh 0.800 vs 0.7284±0.0469);
+  interval (134 crops with lower-bound pruning) 0.8549 vs random 0.8318±0.0133 (nwh 0.800 vs 0.7144±0.0525).
+- Test: selective (202 crops) 0.7390 vs random 0.7369±0.0051 (nwh 0.6341 vs 0.6224±0.0201);
+  interval (129 crops with lower-bound pruning) 0.7390 vs random 0.7384±0.0049 (nwh 0.6341 vs 0.6278±0.0164).
   The test-set gap is small, consistent with the small overall LSF effect size.
 
 **Cross-domain verification on Vincent test.** Source-domain LSF and its selective/interval policies
-preserve the same relation output: detector macro/micro/nwh F1 = 0.7156/0.8025/0.4068; full, selective,
-and interval LSF = 0.7159/0.8076/0.3810. Selective calls CLIP for 241/492 candidates (49.0%);
-interval calls 163/492 (33.1%) and discards 78.
+preserve the same measured aggregate metrics: detector macro/micro/nwh F1 = 0.7156/0.8025/0.4068;
+full, selective, and interval LSF = 0.7159/0.8076/0.3810. Selective encodes 241/492 candidate crops
+(49.0%); interval encodes 163/492 (33.1%) and prunes 78.
 
 ### 5.4 Cross-domain target calibration (Vincent test)
 
@@ -215,22 +217,22 @@ interval calls 163/492 (33.1%) and discards 78.
 ## 6. End-to-end latency benchmark
 
 Conditions: one NVIDIA RTX 3090, fp32, batch size 1, YOLOv8n input 640, 84 Francesco test images,
-1 warm-up pass + 8 timed repeats (672 per-image samples), CUDA synchronization per image. Scope
-includes decode, preprocessing, detection, parsing, geometry, crop, CLIP preprocessing/H2D/forward/
-CPU transfer, probe/fusion, post-processing. Re-run after fixing the detector-candidate indexing bug
-and adding the interval policy:
+1 warm-up pass + 8 timed repeats (672 per-image samples), CUDA synchronization per image. Selected
+valid crops within each image are batched into one per-image CLIP forward pass. Scope includes
+decode, preprocessing, detection, parsing, geometry, crop, CLIP preprocessing/H2D/forward/CPU
+transfer, probe/fusion, post-processing. Re-run after fixing the detector-candidate indexing bug and
+adding the interval policy:
 
-| Mode | Macro F1 | Mean (ms) | Median (ms) | P95 (ms) | FPS | Peak allocated / reserved GPU memory |
-|---|---:|---:|---:|---:|---:|---:|
-| Detector only | 0.7358 | 8.65 | 8.59 | 9.24 | 115.6 | 33.7 / 60.0 MB (YOLO only) |
-| Full LSF | 0.7390 | 36.13 | 32.30 | 55.42 | 27.7 | 720.1 / 806.0 MB (YOLO+CLIP) |
-| Selective LSF (c<0.6) | 0.7390 | 24.42 | 24.76 | 43.22 | 41.0 | 687.6 / 806.0 MB |
-| Interval selective LSF ([0.25,0.6)) | 0.7390 | 21.03 | 24.05 | 38.71 | 47.5 | 657.8 / 806.0 MB |
+| Mode | Macro F1 | Mean (ms) | Median (ms) | P95 (ms) | P99 (ms) | FPS | Peak allocated / reserved GPU memory | CLIP-encoded crops |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Detector only | 0.7358 | 8.65 | 8.59 | 9.24 | 10.38 | 115.6 | 33.7 / 60.0 MB (YOLO only) | 0 (0.0%) |
+| Full LSF | 0.7390 | 36.13 | 32.30 | 55.42 | 122.37 | 27.7 | 720.1 / 806.0 MB (YOLO+CLIP) | 474 (100.0%) |
+| Selective LSF (c<0.6) | 0.7390 | 24.42 | 24.76 | 43.22 | 87.66 | 41.0 | 687.6 / 806.0 MB | 202 (42.6%) |
+| Interval selective LSF ([0.25,0.6)) | 0.7390 | 21.03 | 24.05 | 38.71 | 56.07 | 47.5 | 657.8 / 806.0 MB | 129 (27.2%) |
 
-- Selective: 202/474 calls (42.6%); mean latency −32.4% vs full (P95 −22.0%; 1.48× throughput).
-- Interval: 129/474 calls (27.2%; 73 discarded); mean latency −41.8% vs full (P95 −30.1%; 1.72×
-  throughput), and −13.9% vs selective.
-- Relative to detector-only, full/selective/interval add 317.7% / 182.2% / 143.1% mean latency.
+- Selective (relative to full LSF): 202/474 CLIP-encoded crops (42.6%); mean latency −32.4% (P95 −22.0%, P99 tail latency −28.4%; 1.48× throughput).
+- Interval (relative to full LSF): 129/474 CLIP-encoded crops (27.2%; 73 pruned); mean latency −41.8% (P95 −30.1%, P99 tail latency −54.2%; 1.72× throughput), and −13.9% mean latency vs. selective-only.
+- Relative to detector-only, full/selective/interval add +317.7% / +182.2% / +143.1% mean latency.
 - The two latency runs (pre-fix and post-fix) differ by several ms due to run-to-run system/GPU
   variation; reported numbers use the post-fix run with the same script and protocol.
 

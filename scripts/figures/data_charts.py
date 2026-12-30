@@ -5,7 +5,7 @@ and generous typography (9–11 pt source fonts -> 7–8.5 pt printed size) so e
 panel stays scannable, uncluttered, and legible at standard academic column width.
 
 Figures produced (PDF in paper/figures/, 300 DPI PNG in assets/figures/):
-  1. hicodet_diagnostics       — HICO-DET SOTA reproduction & stratified bottlenecks
+  1. hicodet_diagnostics       — HICO-DET benchmark reproduction & stratified bottlenecks
   2. cross_domain_adaptation   — Vincent domain shift dumbbell + error/Oracle breakdown
   3. selective_threshold_sweep — Valid/Test verification curves, interval gain & random controls
   4. accuracy_latency          — Bootstrap 95% CI forest + multi-quantile RTX 3090 latency
@@ -33,7 +33,7 @@ def _load(rel: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Figure 2: HICO-DET SOTA Reproduction & Stratified Bottleneck Diagnostics
+# Figure 2: HICO-DET Benchmark Reproduction & Stratified Diagnostics
 # ---------------------------------------------------------------------------
 def build_hicodet_diagnostics() -> tuple[Path, Path]:
     apply_matplotlib_theme()
@@ -171,6 +171,8 @@ def build_hicodet_diagnostics() -> tuple[Path, Path]:
     full_v = np.array([prior[k]["mAP"] * 100 for k in prior.keys()])
     nonrare_v = np.array([prior[k]["nonrare_mAP"] * 100 for k in prior.keys()])
     rare_v = np.array([prior[k]["rare_mAP"] * 100 for k in prior.keys()])
+    p28_map = prior["2.8"]["mAP"] * 100
+    p0_map = prior["0.0"]["mAP"] * 100
 
     ax_c.fill_between(ps, rare_v, nonrare_v, color=P["blue_tint"], alpha=0.65, zorder=1)
     ax_c.plot(ps, nonrare_v, "-o", color=P["indigo"], lw=1.8, ms=4.8, label="Non-Rare", zorder=3)
@@ -178,17 +180,17 @@ def build_hicodet_diagnostics() -> tuple[Path, Path]:
     ax_c.plot(ps, rare_v, "-^", color=P["coral"], lw=1.8, ms=5.0, label="Rare", zorder=3)
 
     ax_c.axvline(2.8, color=P["jade"], lw=1.1, ls=":", zorder=2)
-    ax_c.scatter([2.8], [31.78], s=74, facecolor=P["bg"], edgecolor=P["jade"], lw=2.0, zorder=6)
+    ax_c.scatter([2.8], [p28_map], s=74, facecolor=P["bg"], edgecolor=P["jade"], lw=2.0, zorder=6)
     ax_c.annotate(
-        "p = 2.8\n31.8 mAP",
-        xy=(2.8, 31.78), xytext=(1.95, 18.0),
+        f"p = 2.8\n{p28_map:.1f} mAP",
+        xy=(2.8, p28_map), xytext=(1.95, 18.0),
         fontsize=8.4, fontweight="700", color=P["jade_dark"], ha="center",
         arrowprops=dict(arrowstyle="->", color=P["jade"], lw=1.2, connectionstyle="arc3,rad=0.14"),
         zorder=7,
     )
     ax_c.annotate(
-        "p = 0: 6.8",
-        xy=(0.0, 6.78), xytext=(0.58, 4.5),
+        f"p = 0: {p0_map:.1f}",
+        xy=(0.0, p0_map), xytext=(0.58, 4.5),
         fontsize=8.2, fontweight="700", color=P["coral_dark"],
         arrowprops=dict(arrowstyle="->", color=P["coral"], lw=1.0),
         zorder=7,
@@ -260,8 +262,8 @@ def build_cross_domain_adaptation() -> tuple[Path, Path]:
             ax.text((nwh + m50) / 2, yi + 0.14, "−52% shift",
                     ha="center", va="bottom", fontsize=8.0, fontweight="700", color=P["coral_dark"])
         elif idx == 4:
-            ax.text((nwh + m50) / 2, yi + 0.14, "Best 10%",
-                    ha="center", va="bottom", fontsize=8.0, fontweight="700", color=P["jade_dark"])
+            ax.text((nwh + m50) / 2, yi + 0.14, "Best 10% mAP50",
+                    ha="center", va="bottom", fontsize=7.8, fontweight="700", color=P["jade_dark"])
 
     h_nwh = plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=P["coral"],
                        markersize=7.0, label="no_helmet AP50")
@@ -451,8 +453,8 @@ def build_selective_threshold_sweep() -> tuple[Path, Path]:
             )
         else:
             ax.annotate(
-                "27.2% calls · F1 0.739",
-                xy=(x_iv + 0.8, y_iv + 0.0009), xytext=(53, 0.7435),
+                f"{x_iv:.1f}% crops · F1 {y_iv:.3f}",
+                xy=(x_iv + 0.8, y_iv + 0.0009), xytext=(52, 0.7435),
                 fontsize=8.5, fontweight="700", color=P["jade_dark"], va="center",
                 arrowprops=dict(arrowstyle="->", color=P["jade"], lw=1.2, connectionstyle="arc3,rad=0.22"),
                 zorder=6,
@@ -461,7 +463,7 @@ def build_selective_threshold_sweep() -> tuple[Path, Path]:
         ax.set_xlim(3, 106)
         ax.set_ylim(*ylim)
         ax.tick_params(labelsize=8.6)
-        ax.set_xlabel("CLIP Calls (% of candidates)", fontsize=9.2, fontweight="600")
+        ax.set_xlabel("CLIP-Encoded Crops (% of candidates)", fontsize=9.2, fontweight="600")
         if split == "valid":
             ax.set_ylabel("Relation Macro F1", fontsize=9.4, fontweight="600")
         ax.set_title(title, loc="left", fontsize=10.5, fontweight="700", pad=10)
@@ -480,7 +482,11 @@ def build_selective_threshold_sweep() -> tuple[Path, Path]:
 def build_accuracy_latency() -> tuple[Path, Path]:
     apply_matplotlib_theme()
     eff = _load("efficiency/selective_inference.json")
+    lsf = _load("ablations/learned_state_fusion.json")
     methods = eff["methods"]
+    ub = lsf["splits"]["test"]["unified_baselines"]
+    mech = lsf["splits"]["test"]["mechanism"]
+    det_ub, lsf_ub = ub["detector_only"], ub["cross_fitted_lsf"]
 
     fig = plt.figure(figsize=(10.2, 3.85))
     gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.25], wspace=0.40)
@@ -490,10 +496,14 @@ def build_accuracy_latency() -> tuple[Path, Path]:
     ax_a1 = fig.add_subplot(sub_gs[0, 0])
     style_axes(ax_a1, grid_axis="x")
 
+    # Point differences from learned_state_fusion.json; 95% cluster-bootstrap CIs (B=2000, seed=7) from docs/experiments.md
+    d_macro = (lsf_ub["macro_f1"] - det_ub["macro_f1"]) * 100.0
+    d_micro = (lsf_ub["micro_f1"] - det_ub["micro_f1"]) * 100.0
+    d_nwh = (lsf_ub["per_class_f1"]["not_wear_helmet"] - det_ub["per_class_f1"]["not_wear_helmet"]) * 100.0
     ci_rows = [
-        ("No-Helmet", +1.88, -6.41, +9.89, P["coral"]),
-        ("Micro F1", +0.05, -1.14, +1.17, P["indigo"]),
-        ("Macro F1", +0.33, -2.15, +2.66, P["jade"]),
+        ("No-Helmet", d_nwh, -6.41, +9.89, P["coral"]),
+        ("Micro F1", d_micro, -1.14, +1.17, P["indigo"]),
+        ("Macro F1", d_macro, -2.15, +2.66, P["jade"]),
     ]
     ax_a1.axvline(0.0, color=P["spine"], lw=1.0, ls="--", zorder=2)
 
@@ -517,10 +527,10 @@ def build_accuracy_latency() -> tuple[Path, Path]:
     ax_a2 = fig.add_subplot(sub_gs[1, 0])
     style_axes(ax_a2, grid_axis="x")
     cmp_items = [
-        ("Det. (0.25)", 0.7358, P["pewter"]),
-        ("Class-only", 0.7371, P["blue"]),
-        ("Det. (0.20)", 0.7384, P["amber"]),
-        ("LSF / Interval", 0.7390, P["jade"]),
+        ("Det. (0.25)", mech["detector_only"]["macro_f1"], P["pewter"]),
+        ("Class-only", mech["class_correction_only"]["macro_f1"], P["blue"]),
+        ("Det. (0.20*)", mech["direct_threshold_sweep"]["0.2"]["macro_f1"], P["amber"]),
+        ("LSF / Interval", mech["full_lsf"]["macro_f1"], P["jade"]),
     ]
     for yi, (_, val, col) in enumerate(cmp_items):
         ax_a2.barh(yi, val - 0.725, left=0.725, height=0.54, color=col, alpha=0.90, zorder=3)
@@ -531,17 +541,23 @@ def build_accuracy_latency() -> tuple[Path, Path]:
     ax_a2.set_xlim(0.725, 0.7445)
     ax_a2.set_xticks([0.725, 0.730, 0.735, 0.740])
     ax_a2.tick_params(axis="x", labelsize=8.4)
-    ax_a2.set_xlabel("Test Macro F1", fontsize=8.8, fontweight="600")
+    ax_a2.set_xlabel("Test Macro F1 (*test-swept)", fontsize=8.8, fontweight="600")
 
     # --- Panel b: Multi-Quantile Latency Distribution ---
     ax_b = fig.add_subplot(gs[0, 1])
     style_axes(ax_b, grid_axis="x")
 
+    sel_pct = methods["selective_lsf"]["clip_calls"]["call_fraction"] * 100
+    iv_pct = methods["interval_selective_lsf"]["clip_calls"]["call_fraction"] * 100
+    mean_red = eff["derived"]["latency_reduction_interval_vs_full_mean_pct"]
+    p99_red = (1.0 - methods["interval_selective_lsf"]["p99_ms"] / methods["full_lsf"]["p99_ms"]) * 100
+    crop_red = (1.0 - methods["interval_selective_lsf"]["clip_calls"]["call_fraction"]) * 100
+
     order = [
-        ("detector", "Detector\n(0% calls)", P["pewter"]),
-        ("full_lsf", "Full LSF\n(100% calls)", P["coral"]),
-        ("selective_lsf", "Selective\n(42.6% calls)", P["amber"]),
-        ("interval_selective_lsf", "Interval\n(27.2% calls)", P["jade"]),
+        ("detector", "Detector\n(0% crops)", P["pewter"]),
+        ("full_lsf", "Full LSF\n(100% crops)", P["coral"]),
+        ("selective_lsf", f"Selective\n({sel_pct:.1f}% crops)", P["amber"]),
+        ("interval_selective_lsf", f"Interval\n({iv_pct:.1f}% crops)", P["jade"]),
     ]
     yb = np.arange(len(order))[::-1].astype(float)
     ax_b.axhspan(-0.45, 0.45, color=P["jade_tint"], alpha=0.78, zorder=0)
@@ -564,7 +580,7 @@ def build_accuracy_latency() -> tuple[Path, Path]:
 
     ax_b.text(
         116, 2.95,
-        "vs. Full LSF\n−41.8% mean\n−54.2% P99\n−72.8% calls",
+        f"vs. Full LSF\n−{mean_red:.1f}% mean\n−{p99_red:.1f}% P99\n−{crop_red:.1f}% crops",
         fontsize=8.3, fontweight="700", color=P["jade_dark"], va="center", ha="left",
         linespacing=1.28,
         bbox=dict(boxstyle="round,pad=0.38", facecolor=P["jade_tint"], edgecolor=P["jade"], lw=0.9),

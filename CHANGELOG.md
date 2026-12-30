@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.1.1 (2026-12)
+
+- Refined scientific terminology across paper, figures, docs, and bilingual READMEs: clarified
+  `CLIP-encoded candidate crops` vs. per-image batched encoder forward passes, anchored all latency
+  reductions explicitly to Full LSF, and separated provable lower-bound pruning (`c_det < 0.25`)
+  from empirical high-confidence bypass (`c_det >= 0.60`).
+- Added threshold-selection provenance table (validation-selected vs. exploratory vs. test-swept
+  controls) to the paper and READMEs, clarified geometric label-derivation coupling, and refined
+  cross-domain 10% trade-off reporting (`Frozen-10` vs. `COCO-init`).
+- Switched matplotlib PDF font family from OpenType CFF (`Inter`) to TrueType (`Liberation Sans`),
+  eliminating all Poppler font-embedding warnings in `paper/figures/*.pdf` and `paper/HOI-Compliance.pdf`.
+- Streamlined bilingual README information architecture with a compact RQ table, Deployment
+  Recommendations section, complete YOLOv8n training + evaluation reproduction commands, and live
+  GitHub Actions workflow badge.
+- Upgraded `.github/workflows/tests.yml` (Python 3.10–3.12 matrix, pip cache, minimal permissions,
+  demo output verification, consistency checks), added `tests/test_edge_cases.py`, and added
+  `scripts/check_release_consistency.py`.
+
 ## v0.1.0 (2026-12)
 
 - Initial public research release.

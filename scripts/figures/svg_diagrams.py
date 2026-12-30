@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 from pathlib import Path
 from PIL import Image
 
@@ -21,11 +22,16 @@ from theme import (
     FONT_SVG as F,
     PALETTE as P,
     REPO_ROOT,
+    RESULTS_DIR,
     export_svg_figure,
     sub,
 )
 
 ILLUST_DIR = REPO_ROOT / "assets" / "illustrations"
+
+
+def _load_json(rel: str) -> dict:
+    return json.loads((RESULTS_DIR / rel).read_text(encoding="utf-8"))
 
 
 def _embed_crop_data_uri(filename: str, crop_box_norm: tuple[float, float, float, float],
@@ -85,6 +91,17 @@ def build_framework() -> tuple[Path | None, Path]:
     p_gt = sub("p", "gt")
     p_det = sub("p", "det")
     h_g = sub("h", "g")
+
+    eff = _load_json("efficiency/selective_inference.json")
+    iv_m = eff["methods"]["interval_selective_lsf"]
+    full_m = eff["methods"]["full_lsf"]
+    sel_m = eff["methods"]["selective_lsf"]
+    crop_red = (1.0 - iv_m["clip_calls"]["call_fraction"]) * 100.0
+    verify_pct = iv_m["clip_calls"]["call_fraction"] * 100.0
+    bypass_pct = (1.0 - sel_m["clip_calls"]["call_fraction"]) * 100.0
+    mean_red = eff["derived"]["latency_reduction_interval_vs_full_mean_pct"]
+    p99_red = (1.0 - iv_m["p99_ms"] / full_m["p99_ms"]) * 100.0
+    macro_f1 = iv_m["metrics"]["macro_f1"]
 
     scene_crop = (0.14, 0.16, 0.86, 0.90)
     scene_uri = _embed_crop_data_uri("framework_scene.jpg", scene_crop, (620, 480))
@@ -178,7 +195,7 @@ def build_framework() -> tuple[Path | None, Path]:
 
   <!-- Top Track: Direct Detector Bypass -->
   <rect x="316" y="56" width="440" height="62" rx="8" fill="{P['blue_tint']}" stroke="{P['blue']}" stroke-width="1.1"/>
-  <text x="332" y="79" font-family="{F}" font-size="13.0" font-weight="700" fill="{P['blue_dark']}">Direct Bypass ({c_det} ≥ 0.60 · 57.4%)</text>
+  <text x="332" y="79" font-family="{F}" font-size="13.0" font-weight="700" fill="{P['blue_dark']}">Direct Bypass ({c_det} ≥ 0.60 · {bypass_pct:.1f}%)</text>
   <text x="332" y="102" font-family="{F}" font-size="11.2" fill="{P['ink']}">Skip CLIP encoding · Retain detector state &amp; confidence</text>
 
   <!-- Center Router: Confidence Interval Gate -->
@@ -200,7 +217,7 @@ def build_framework() -> tuple[Path | None, Path]:
 
   <!-- Bottom Track: Selective CLIP + LSF -->
   <rect x="316" y="232" width="440" height="126" rx="8" fill="{P['jade_tint']}" stroke="{P['jade']}" stroke-width="1.2"/>
-  <text x="332" y="250" font-family="{F}" font-size="12.2" font-weight="700" fill="{P['jade_dark']}">Visual Verification ([0.25, 0.60) · 27.2%)</text>
+  <text x="332" y="250" font-family="{F}" font-size="12.2" font-weight="700" fill="{P['jade_dark']}">Visual Verification ([0.25, 0.60) · {verify_pct:.1f}%)</text>
 
   <!-- Crop preview -->
   <image href="{head_crop_uri}" x="330" y="262" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipCrop)"/>
@@ -241,18 +258,18 @@ def build_framework() -> tuple[Path | None, Path]:
   <text x="873" y="112" text-anchor="middle" font-family="{F}" font-size="10.8" fill="{P['muted']}">IoU ≥ 0.5</text>
   <text x="873" y="128" text-anchor="middle" font-family="{F}" font-size="10.8" fill="{P['muted']}">δ = 0.25</text>
 
-  <!-- 3 Clean Result KPI Cards -->
+  <!-- 3 Clean Result KPI Cards (relative to Full LSF) -->
   <rect x="812" y="156" width="122" height="58" rx="8" fill="{P['jade_tint']}" stroke="{P['jade']}" stroke-width="1.0"/>
-  <text x="873" y="179" text-anchor="middle" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}">CLIP CALLS</text>
-  <text x="873" y="202" text-anchor="middle" font-family="{F}" font-size="17.0" font-weight="700" fill="{P['jade_dark']}">−72.8%</text>
+  <text x="873" y="179" text-anchor="middle" font-family="{F}" font-size="9.6" font-weight="700" fill="{P['muted']}">ENCODED CROPS</text>
+  <text x="873" y="202" text-anchor="middle" font-family="{F}" font-size="17.0" font-weight="700" fill="{P['jade_dark']}">−{crop_red:.1f}%</text>
 
   <rect x="812" y="226" width="122" height="58" rx="8" fill="{P['blue_tint']}" stroke="{P['blue']}" stroke-width="1.0"/>
-  <text x="873" y="249" text-anchor="middle" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}">MEAN / P99</text>
-  <text x="873" y="272" text-anchor="middle" font-family="{F}" font-size="14.5" font-weight="700" fill="{P['blue_dark']}">−42% / −54%</text>
+  <text x="873" y="249" text-anchor="middle" font-family="{F}" font-size="9.2" font-weight="700" fill="{P['muted']}">VS. FULL (MEAN/P99)</text>
+  <text x="873" y="272" text-anchor="middle" font-family="{F}" font-size="14.5" font-weight="700" fill="{P['blue_dark']}">−{mean_red:.0f}% / −{p99_red:.0f}%</text>
 
   <rect x="812" y="296" width="122" height="58" rx="8" fill="#FFFFFF" stroke="{P['ink']}" stroke-width="1.1"/>
-  <text x="873" y="319" text-anchor="middle" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}">MACRO F1</text>
-  <text x="873" y="342" text-anchor="middle" font-family="{F}" font-size="17.0" font-weight="700" fill="{P['ink']}">0.7390</text>
+  <text x="873" y="319" text-anchor="middle" font-family="{F}" font-size="10.2" font-weight="700" fill="{P['muted']}">MACRO F1</text>
+  <text x="873" y="342" text-anchor="middle" font-family="{F}" font-size="17.0" font-weight="700" fill="{P['ink']}">{macro_f1:.4f}</text>
 </svg>'''
     return export_svg_figure(svg, "framework", png_zoom=2.6, save_pdf=True)
 
@@ -357,14 +374,14 @@ def build_lsf_pipeline() -> tuple[Path | None, Path]:
   <text x="154" y="133" text-anchor="middle" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['blue_dark']}">τ=0.60</text>
   <text x="276" y="133" text-anchor="end" font-family="{F}" font-size="10.2" fill="{P['muted']}">1.0</text>
 
-  <text x="28" y="160" font-family="{F}" font-size="10.8" fill="{P['muted']}">• &lt;0.25: Prune (73, 0 calls)</text>
+  <text x="28" y="160" font-family="{F}" font-size="10.8" fill="{P['muted']}">• &lt;0.25: Prune (73, 0 crops)</text>
   <text x="28" y="180" font-family="{F}" font-size="10.8" fill="{P['muted']}">• [0.25, 0.60): Verify (129)</text>
 
   <!-- ================= LEFT BOTTOM: SCORE-BOUND PROOF ================= -->
   <path d="M 52 200 L 52 220" stroke="{P['pewter_dark']}" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arrPewter)"/>
 
   <rect x="14" y="226" width="276" height="176" rx="10" fill="#FFFFFF" stroke="{P['pewter']}" stroke-width="1.1"/>
-  <text x="28" y="248" font-family="{F}" font-size="12.0" font-weight="700" fill="{P['ink']}">Lossless Pruning Bound</text>
+  <text x="28" y="248" font-family="{F}" font-size="11.8" font-weight="700" fill="{P['ink']}">Lower-Bound Pruning ({c_det} &lt; δ)</text>
 
   <!-- Feasible Wedge Plot -->
   <rect x="{px(0):.1f}" y="{py(1.0):.1f}" width="{px(0.25)-px(0):.1f}" height="{py(0)-py(1.0):.1f}" fill="{P['pewter_tint']}"/>
@@ -396,7 +413,7 @@ def build_lsf_pipeline() -> tuple[Path | None, Path]:
   <path d="M 290 170 L 310 170" stroke="{P['jade']}" stroke-width="2.0" fill="none" marker-end="url(#arrJade)"/>
 
   <rect x="316" y="152" width="630" height="140" rx="10" fill="{P['jade_tint']}" stroke="{P['jade']}" stroke-width="1.2"/>
-  <text x="334" y="173" font-family="{F}" font-size="11.5" font-weight="700" fill="{P['jade_dark']}" letter-spacing="0.3">VERIFY PATH · [0.25, 0.60)  (129 / 474 · −72.8% CLIP CALLS)</text>
+  <text x="334" y="173" font-family="{F}" font-size="11.4" font-weight="700" fill="{P['jade_dark']}" letter-spacing="0.3">VERIFY PATH · [0.25, 0.60)  (129 / 474 · −72.8% ENCODED CROPS)</text>
 
   <!-- Crop -->
   <image href="{head_crop_uri}" x="330" y="190" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipLSF)"/>
@@ -430,7 +447,7 @@ def build_lsf_pipeline() -> tuple[Path | None, Path]:
   <path d="M 290 192 L 302 192 L 302 356 L 310 356" stroke="{P['blue']}" stroke-width="2.0" fill="none" marker-end="url(#arrBlue)"/>
 
   <rect x="316" y="312" width="386" height="90" rx="10" fill="{P['blue_tint']}" stroke="{P['blue']}" stroke-width="1.2"/>
-  <text x="334" y="340" font-family="{F}" font-size="12.5" font-weight="700" fill="{P['blue_dark']}">Direct Bypass ({c_det} ≥ 0.60 · 57.4%)</text>
+  <text x="334" y="340" font-family="{F}" font-size="12.5" font-weight="700" fill="{P['blue_dark']}">Empirical Bypass ({c_det} ≥ 0.60 · 57.4%)</text>
   <text x="334" y="365" font-family="{F}" font-size="11.5" fill="{P['ink']}">Skip cropping &amp; CLIP — retain detector output</text>
   <text x="334" y="387" font-family="{F}" font-size="10.8" fill="{P['muted']}">272 / 474 candidates · Zero verification latency</text>
 
@@ -441,7 +458,7 @@ def build_lsf_pipeline() -> tuple[Path | None, Path]:
   <rect x="734" y="312" width="212" height="90" rx="10" fill="{P['ink']}"/>
   <text x="840" y="338" text-anchor="middle" font-family="{F}" font-size="11.5" font-weight="700" fill="{P['jade_light']}" letter-spacing="0.4">INTERVAL OUTPUT</text>
   <text x="840" y="364" text-anchor="middle" font-family="{F}" font-size="15.0" font-weight="700" fill="#FFFFFF">Macro F1 = 0.7390</text>
-  <text x="840" y="387" text-anchor="middle" font-family="{F}" font-size="11.2" fill="#D4DCE6">21.0 ms · 47.5 FPS (−41.8%)</text>
+  <text x="840" y="387" text-anchor="middle" font-family="{F}" font-size="10.6" fill="#D4DCE6">21.0 ms · −41.8% vs. Full</text>
 </svg>'''
     return export_svg_figure(svg, "lsf_pipeline", png_zoom=2.6, save_pdf=True)
 
@@ -529,7 +546,10 @@ def build_qualitative_cases() -> tuple[Path | None, Path]:
     ]
 
     clips = []
-    panels_svg = []
+    panels_svg = [
+        f'<rect x="14" y="12" width="170" height="32" rx="7" fill="{P["amber_tint"]}" stroke="{P["amber"]}" stroke-width="0.9"/>'
+        f'<text x="99" y="32.5" text-anchor="middle" font-family="{F}" font-size="11.0" font-weight="700" fill="{P["amber_dark"]}">Illustrative Examples</text>'
+    ]
 
     for cx, (hdr, col) in zip(col_x, col_headers):
         panels_svg.append(
@@ -612,6 +632,18 @@ def build_qualitative_cases() -> tuple[Path | None, Path]:
 # ---------------------------------------------------------------------------
 def build_hero_banner() -> tuple[Path | None, Path]:
     W, H = 1360, 400
+    hico = _load_json("benchmarks/hicodet_reproduction.json")
+    eff = _load_json("efficiency/selective_inference.json")
+    pvic_map = hico["models"]["pvic_r50"]["full_map"] * 100.0
+    upt_map = hico["models"]["upt_r50"]["full_map"] * 100.0
+    iv_m = eff["methods"]["interval_selective_lsf"]
+    full_m = eff["methods"]["full_lsf"]
+    crop_red = (1.0 - iv_m["clip_calls"]["call_fraction"]) * 100.0
+    n_sel = iv_m["clip_calls"]["selected_candidates"]
+    n_tot = iv_m["clip_calls"]["total_candidates"]
+    mean_red = eff["derived"]["latency_reduction_interval_vs_full_mean_pct"]
+    p99_red = (1.0 - iv_m["p99_ms"] / full_m["p99_ms"]) * 100.0
+
     scene_crop = (0.14, 0.16, 0.86, 0.90)
     scene_uri = _embed_crop_data_uri("framework_scene.jpg", scene_crop, (680, 520))
 
@@ -654,24 +686,24 @@ def build_hero_banner() -> tuple[Path | None, Path]:
   <!-- 3 Crisp Metric Cards -->
   <rect x="46" y="242" width="236" height="114" rx="10" fill="#FFFFFF" stroke="{P['border']}" stroke-width="1.0"/>
   <rect x="46" y="242" width="236" height="5" rx="2.5" fill="{P['blue']}"/>
-  <text x="64" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">HICO-DET SOTA REPRO</text>
-  <text x="64" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['blue_dark']}">34.84</text>
+  <text x="64" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">HICO-DET BENCHMARK</text>
+  <text x="64" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['blue_dark']}">{pvic_map:.2f}</text>
   <text x="155" y="310" font-family="{F}" font-size="12" font-weight="600" fill="{P['muted']}">mAP (PViC)</text>
-  <text x="64" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">UPT 31.78 · Stratified Diagnostics</text>
+  <text x="64" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">UPT {upt_map:.2f} · Official Checkpoints</text>
 
   <rect x="302" y="242" width="244" height="114" rx="10" fill="#FFFFFF" stroke="{P['border']}" stroke-width="1.0"/>
   <rect x="302" y="242" width="244" height="5" rx="2.5" fill="{P['jade']}"/>
-  <text x="320" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">INTERVAL CLIP PRUNING</text>
-  <text x="320" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['jade_dark']}">−72.8%</text>
-  <text x="438" y="310" font-family="{F}" font-size="12" font-weight="600" fill="{P['muted']}">CLIP calls</text>
-  <text x="320" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">129 / 474 verified · Same 0.7390 F1</text>
+  <text x="320" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">CLIP-ENCODED CROPS</text>
+  <text x="320" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['jade_dark']}">−{crop_red:.1f}%</text>
+  <text x="438" y="310" font-family="{F}" font-size="12" font-weight="600" fill="{P['muted']}">vs. Full LSF</text>
+  <text x="320" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">{n_sel} / {n_tot} verified · {iv_m['metrics']['macro_f1']:.4f} F1</text>
 
   <rect x="566" y="242" width="256" height="114" rx="10" fill="#FFFFFF" stroke="{P['border']}" stroke-width="1.0"/>
   <rect x="566" y="242" width="256" height="5" rx="2.5" fill="{P['coral']}"/>
-  <text x="584" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">RTX 3090 LATENCY DROP</text>
-  <text x="584" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['coral_dark']}">−41.8%</text>
-  <text x="704" y="310" font-family="{F}" font-size="12" font-weight="600" fill="{P['muted']}">21.0 ms</text>
-  <text x="584" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">47.5 FPS · −54.2% P99 tail latency</text>
+  <text x="584" y="274" font-family="{F}" font-size="10.5" font-weight="700" fill="{P['muted']}" letter-spacing="0.4">VS. FULL LSF (RTX 3090)</text>
+  <text x="584" y="310" font-family="{F}" font-size="27" font-weight="700" fill="{P['coral_dark']}">−{mean_red:.1f}%</text>
+  <text x="704" y="310" font-family="{F}" font-size="12" font-weight="600" fill="{P['muted']}">{iv_m['mean_ms']:.1f} ms</text>
+  <text x="584" y="338" font-family="{F}" font-size="11" fill="{P['muted']}">{iv_m['fps_from_mean']:.1f} FPS · −{p99_red:.1f}% P99 tail</text>
 
   <!-- Right Framed Visual Scene Vignette -->
   <rect x="{sf[0]-2}" y="{sf[1]-2}" width="{sf[2]+4}" height="{sf[3]+4}" rx="13" fill="#FFFFFF" stroke="{P['border']}" stroke-width="1.2"/>

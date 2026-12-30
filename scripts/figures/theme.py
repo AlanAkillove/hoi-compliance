@@ -63,7 +63,7 @@ PALETTE = {
     "pewter_tint": "#F2F4F7",
 }
 
-FONT_SANS = "Inter"
+FONT_SANS = "Liberation Sans"
 FONT_SVG = "'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif"
 
 
@@ -71,7 +71,7 @@ def apply_matplotlib_theme() -> None:
     """Apply unified Nature/Science restrained editorial typography and axes styling."""
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Inter", "Liberation Sans", "DejaVu Sans"],
+        "font.sans-serif": ["Liberation Sans", "DejaVu Sans"],
         "mathtext.fontset": "stixsans",
         "axes.facecolor": PALETTE["bg"],
         "figure.facecolor": PALETTE["bg"],

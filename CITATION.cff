@@ -6,7 +6,7 @@ authors:
   - family-names: "Zheng"
     given-names: "Jianqiu"
 year: 2026
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 repository-code: "https://github.com/AlanAkillove/hoi-compliance"
 keywords:

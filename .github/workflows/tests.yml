@@ -1,22 +1,53 @@
-name: core-tests
+name: Core Tests
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
       - name: Install core package
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-      - name: Run unit and synthetic integration tests
+
+      - name: Run CPU unit and boundary tests
         run: python -m unittest discover -s tests -v
-      - name: Run CPU synthetic demo
-        run: python examples/demo.py
+
+      - name: Run CPU synthetic demo and verify report artifacts
+        run: |
+          python examples/demo.py
+          python -c "
+          import json
+          from pathlib import Path
+          out = Path('demo_output')
+          for rel in ['report.html', 'metrics.json', 'predictions.json', 'figures/pipeline.svg', 'figures/metrics.svg']:
+              p = out / rel
+              assert p.exists() and p.stat().st_size > 0, f'missing or empty {p}'
+          html = (out / 'report.html').read_text(encoding='utf-8')
+          assert 'SYNTHETIC / MOCK OUTPUT' in html
+          metrics = json.loads((out / 'metrics.json').read_text(encoding='utf-8'))
+          assert set(metrics['methods']) >= {'detector', 'full_lsf', 'selective_lsf', 'interval_selective_lsf'}
+          "
+
+      - name: Verify documentation and artifact consistency
+        run: python scripts/check_release_consistency.py

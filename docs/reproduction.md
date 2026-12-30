@@ -19,10 +19,11 @@ and weights outside tracked paths (`.gitignore` ignores root `/datasets/`, `/dat
 
 ```bash
 python examples/demo.py                 # writes demo_output/report.html + JSON + SVG figures
-python -m unittest discover -s tests -v # 32 tests
+python -m unittest discover -s tests -v # CPU-only unit test suite
 ```
 
-`examples/demo.py` is explicitly synthetic/mock. Expected highlights: 32 tests pass; synthetic LSF
+`examples/demo.py` is explicitly synthetic/mock and exercises core pipeline logic without real model
+inference or dataset evaluation. Expected highlights: all CPU unit tests pass; synthetic LSF
 improves mock macro F1 over noisy mock detector labels; selective/interval policies differ only in
 which synthetic candidates invoke CLIP; JSON fusion artifact round-trips without pickle; offline
 HTML report is generated.
@@ -159,8 +160,8 @@ done
 **Consistency check.** Running the public implementation with the same caches, folds, and duplicate
 pairs reproduces the reported protocol exactly: probe seen/OOF accuracies 0.98295/0.96691 (GT) and
 0.99262/0.97073 (detected); Francesco valid macro F1 0.818955 → 0.854877; test 0.735770 → 0.739049;
-selective τ=0.6 call fractions 37.65% (valid) / 42.62% (test); interval policy call counts 134/510
-(valid, 58 discarded) and 129/474 (test, 73 discarded) with identical macro F1.
+selective τ=0.6 encoded-crop shares 37.65% (valid) / 42.62% (test); interval policy encoded-crop
+counts 134/510 (valid, 58 pruned) and 129/474 (test, 73 pruned) with preserved measured macro F1.
 
 Fusion artifacts use documented JSON (`format: hoi-compliance.lsf.v1`) with standardized means/scales,
 coefficients, intercepts, and metadata; no pickle is used.
@@ -179,8 +180,9 @@ python scripts/evaluate/benchmark_inference.py \
 
 Reported run: 84 test images, RTX 3090, fp32, batch=1, 1 warm-up + 8 repeats (672 samples). Macro F1
 is 0.7358 (detector) and 0.7390 for full/selective/interval LSF. Mean latency: 8.65 / 36.13 / 24.42 /
-21.03 ms; CLIP calls: 0 / 474 / 202 / 129. Interval policy reduces mean latency 41.8% relative to
-full LSF (P95 30.1%), and calls CLIP 72.8% less often than full LSF.
+21.03 ms; P99 tail latency: 10.38 / 122.37 / 87.66 / 56.07 ms; CLIP-encoded candidate crops:
+0 / 474 / 202 / 129. Relative to full LSF, the interval policy reduces mean latency by 41.8%, P95 by
+30.1%, P99 tail latency by 54.2%, and CLIP-encoded candidate crops by 72.8%.
 
 ## 10. Low-label target-domain selection utilities
 
