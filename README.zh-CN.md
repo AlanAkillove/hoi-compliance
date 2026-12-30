@@ -16,7 +16,8 @@
   <a href="#从通用-hoi-到施工合规关系">HICO-DET 诊断</a> ·
   <a href="#主要实验结果">实验结果</a> ·
   <a href="#快速开始纯-cpu无需数据与权重">快速开始</a> ·
-  <a href="#文档与完整复现">文档与复现</a>
+  <a href="#文档与完整复现">文档与复现</a> ·
+  <a href="README.md">English</a>
 </p>
 
 </div>

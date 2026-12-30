@@ -16,7 +16,8 @@
   <a href="#from-general-hoi-to-ppe-compliance">HICO-DET Diagnostics</a> ·
   <a href="#main-experimental-results">Results</a> ·
   <a href="#quick-start-cpu-only-no-data-or-weights">Quick Start</a> ·
-  <a href="#documentation--reproduction">Reproduction</a>
+  <a href="#documentation--reproduction">Reproduction</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 </div>
