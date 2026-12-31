@@ -31,6 +31,7 @@ class ClipEncoder:
         model_id: str = DEFAULT_CLIP_MODEL,
         device: str | None = None,
         local_files_only: bool = True,
+        use_fp16: bool = False,
     ):
         import torch
         from transformers import CLIPModel, CLIPProcessor
@@ -40,7 +41,11 @@ class ClipEncoder:
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = device
-        self.model = CLIPModel.from_pretrained(model_id, local_files_only=local_files_only).to(device).eval()
+        self.use_fp16 = bool(use_fp16 and str(device).startswith("cuda"))
+        model = CLIPModel.from_pretrained(model_id, local_files_only=local_files_only).to(device).eval()
+        if self.use_fp16:
+            model = model.half()
+        self.model = model
         self.processor = CLIPProcessor.from_pretrained(model_id, local_files_only=local_files_only)
 
     def encode(self, images: Sequence[Image.Image], batch_size: int = 64) -> np.ndarray:
@@ -49,7 +54,9 @@ class ClipEncoder:
             for start in range(0, len(images), batch_size):
                 batch = self.processor(images=list(images[start:start + batch_size]), return_tensors="pt")
                 pixel = batch["pixel_values"].to(self.device)
-                feats = self.model.get_image_features(pixel_values=pixel)
+                if self.use_fp16:
+                    pixel = pixel.half()
+                feats = self.model.get_image_features(pixel_values=pixel).float()
                 feats = feats / feats.norm(dim=-1, keepdim=True).clamp(min=1e-9)
                 out.append(feats.detach().cpu().numpy().astype(np.float32))
         return np.concatenate(out, axis=0) if out else np.zeros((0, 512), dtype=np.float32)
