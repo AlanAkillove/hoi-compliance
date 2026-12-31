@@ -17,6 +17,12 @@
 - Upgraded `.github/workflows/tests.yml` (Python 3.10–3.12 matrix, pip cache, minimal permissions,
   demo output verification, consistency checks), added `tests/test_edge_cases.py`, and added
   `scripts/check_release_consistency.py`.
+- Added GPU supplementary experiment suite (`scripts/experiments/run_gpu_supplements.sh`,
+  `scripts/analyze/mine_real_cases.py`, `scripts/analyze/sweep_thresholds.py`, optional `--half`
+  FP16 support in `benchmark_inference.py` and `ClipEncoder`), executed on RTX 3090 with verified
+  candidate-level agreement, cross-domain threshold sweeps, FP32 vs. FP16 latency/VRAM results, and
+  anonymized real-case geometry visualization (`docs/gpu_supplement_results.md`,
+  `results/supplementary/gpu_supplement_results.json`).
 
 ## v0.1.0 (2026-12)
 

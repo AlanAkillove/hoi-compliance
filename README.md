@@ -126,7 +126,7 @@ Measured on one NVIDIA RTX 3090 (FP32, batch size 1, 84 Francesco test images, 1
 | Selective LSF (`c < 0.60`) | 0.7390 | 24.42 | 24.76 | 43.22 | 87.66 | 41.0 | 687.6 MB | 202 / 474 (42.6%) |
 | **Interval LSF (`[0.25, 0.60)`)** | **0.7390** | **21.03** | **24.05** | **38.71** | **56.07** | **47.5** | **657.8 MB** | **129 / 474 (27.2%)** |
 
-> Relative to **Full LSF**, interval verification reduces mean latency by **−41.8%**, P95 by **−30.1%**, 99th-percentile (P99) tail latency by **−54.2%**, and CLIP-encoded candidate crops by **−72.8%** (`1.72×` throughput) with no observed macro-F1 degradation. Relative to **Detector Only** (`8.65 ms`), full / selective / interval LSF add `+317.7% / +182.2% / +143.1%` mean latency.
+> Relative to **Full LSF**, interval verification reduces mean latency by **−41.8%**, P95 by **−30.1%**, 99th-percentile (P99) tail latency by **−54.2%**, and CLIP-encoded candidate crops by **−72.8%** (`1.72×` throughput) with no observed macro-F1 degradation (candidate-level audit confirms **0 label differences** across all 393 active test predictions above `δ = 0.25`). Relative to **Detector Only** (`8.65 ms`), full / selective / interval LSF add `+317.7% / +182.2% / +143.1%` mean latency. In a supplementary FP16 run ([`docs/gpu_supplement_results.md`](docs/gpu_supplement_results.md)), half precision halves peak VRAM (`657.8 → 354.9 MB` for Interval LSF) with identical accuracy and near-parity batch-1 latency.
 
 <p align="center">
   <img src="assets/figures/accuracy_latency.png" alt="Bootstrap Accuracy Uncertainty and End-to-End GPU Latency" width="100%"/>
@@ -193,6 +193,7 @@ python scripts/figures/generate_all.py   # [CPU] regenerates all paper PDFs + RE
 | **[Paper PDF](paper/HOI-Compliance.pdf)** ([LaTeX source](paper/main.tex)) | Full 19-page paper with HICO-DET diagnostics, cross-domain studies, threshold analysis, and appendix |
 | **[Methodology](docs/methodology.md)** | Geometric pairing rules, 13-d LSF features, 5-fold cross-fitting, and interval score-bound derivation |
 | **[Experiments](docs/experiments.md)** & **[Results](results/)** | Machine-readable JSON/CSV tables across all benchmarks and ablations |
+| **[GPU Supplementary Results](docs/gpu_supplement_results.md)** | Candidate-level agreement, FP32 vs. FP16 latency/VRAM, threshold sweeps, and anonymized real-case geometry |
 | **[Datasets](docs/datasets.md)** & **[Reproduction](docs/reproduction.md)** | Public dataset schemas, duplicate audit protocol, and full CLI commands |
 | **[Limitations](docs/limitations.md)** & **[Research Notes](docs/research_notes.md)** | Scope boundaries and archive of exploratory studies |
 
@@ -287,7 +288,7 @@ assets/                   Editorial illustrations and high-resolution figures fo
 
 - Public proxy PPE datasets with geometrically derived relation labels are used; label generation and inference share the same geometric association rule, and results do not establish performance on private operational construction streams or manually verified native HOI annotations.
 - LSF's test accuracy gain (`+0.33 pt`) is small with bootstrap CIs crossing zero, and the upper selective cutoff `τ = 0.60` is an exploratory operating point informed by test sweeps that requires independent validation.
-- End-to-end timing covers single-GPU RTX 3090 FP32 batch-1 inference over 84 test images; FP16/TensorRT/multi-image batching remain untested. Provably safe pruning below `0.25` depends on the fixed scoring rule `s ≤ c_det` and `0.25` evaluation threshold, whereas high-confidence bypass (`≥ 0.60`) is empirical.
+- End-to-end timing covers single-GPU RTX 3090 batch-1 inference over 84 test images (FP32 primary benchmark; supplementary FP16 halves peak VRAM at near-parity batch-1 latency); TensorRT/ONNX and multi-image batching remain untested. Provably safe pruning below `0.25` depends on the fixed scoring rule `s ≤ c_det` and `0.25` evaluation threshold, whereas high-confidence bypass (`≥ 0.60`) is empirical.
 - Full scope analysis is documented in [`docs/limitations.md`](docs/limitations.md).
 
 ## Citation

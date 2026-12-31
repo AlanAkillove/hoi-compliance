@@ -28,8 +28,9 @@
 6. **Efficiency and threshold scope.** The latency result covers one NVIDIA RTX 3090, fp32, batch size
    1, 84 images, and 8 repeats (672 per-image samples), with all selected valid crops per image
    encoded in one per-image CLIP batch. It includes full end-to-end timing with CUDA synchronization,
-   but does not characterize multi-image batched throughput, other GPUs, half precision,
-   TensorRT/ONNX runtimes, or concurrent requests. Relative to full LSF, selective LSF (c < 0.6)
+   but does not characterize multi-image batched throughput, other GPUs, TensorRT/ONNX runtimes, or
+   concurrent requests (a supplementary FP16 batch-1 benchmark in `docs/gpu_supplement_results.md`
+   halves peak allocated GPU memory with identical accuracy and near-parity latency). Relative to full LSF, selective LSF (c < 0.6)
    reduces mean latency by 32.4% (P95 −22.0%, P99 tail latency −28.4%); interval selective LSF
    ([0.25, 0.6)) reduces mean latency by 41.8% (P95 −30.1%, P99 tail latency −54.2%) and CLIP-encoded
    candidate crops by 72.8% (474 → 129) with no observed macro-F1 degradation. Threshold 0.6 is an
