@@ -121,6 +121,8 @@ def main():
     p.add_argument("--conf-min", type=float, default=0.05)
     p.add_argument("--relation-threshold", type=float, default=0.25)
     p.add_argument("--device", default="0")
+    p.add_argument("--half", action="store_true",
+                   help="run YOLO and CLIP in FP16 half precision on CUDA (default: FP32)")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
 
@@ -149,7 +151,8 @@ def main():
 
     def run_detector(path):
         img = Image.open(path).convert("RGB")
-        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device, verbose=False)[0]
+        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device,
+                           half=args.half, verbose=False)[0]
         return _parse_result_as_rows(res)
 
     def timed(fn, collect=False):
@@ -192,11 +195,14 @@ def main():
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    encoder = ClipEncoder(args.clip_model, device=None, local_files_only=not args.allow_download)
+    encoder = ClipEncoder(
+        args.clip_model, device=None, local_files_only=not args.allow_download, use_fp16=args.half
+    )
 
     def run_lsf(path, strategy: str):
         img = Image.open(path).convert("RGB")
-        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device, verbose=False)[0]
+        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device,
+                           half=args.half, verbose=False)[0]
         raw = _parse_result_as_rows(res)
         if strategy == "full":
             active = list(range(len(raw)))
@@ -226,7 +232,8 @@ def main():
     n_total = n_sel = n_valid_sel = n_int = n_valid_int = n_discard = 0
     for path in paths:
         img = Image.open(path).convert("RGB")
-        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device, verbose=False)[0]
+        res = yolo.predict(img, conf=args.conf_min, imgsz=args.imgsz, device=args.device,
+                           half=args.half, verbose=False)[0]
         raw = _parse_result_as_rows(res)
         sel_active = [i for i, c in enumerate(raw) if c["det_conf"] < args.tau]
         int_active = [i for i, c in enumerate(raw)
@@ -246,6 +253,7 @@ def main():
             "interval_lower": args.interval_lower,
             "conf_min": args.conf_min, "relation_threshold": args.relation_threshold,
             "repeats": args.repeats, "warmup": args.warmup,
+            "precision": "fp16" if (args.half and torch.cuda.is_available()) else "fp32",
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
             "timing_scope": "per-image wall clock with CUDA synchronization; decode, YOLO, parsing, "
                             "geometry, crop, CLIP preprocessing/H2D/forward/transfer, probes/fusion, postprocess",
@@ -276,11 +284,15 @@ def main():
                 (m_full["mean_ms"] - m_sel["mean_ms"]) / max(m_full["mean_ms"], 1e-9) * 100.0),
             "latency_reduction_selective_vs_full_p95_pct": float(
                 (m_full["p95_ms"] - m_sel["p95_ms"]) / max(m_full["p95_ms"], 1e-9) * 100.0),
+            "latency_reduction_selective_vs_full_p99_pct": float(
+                (m_full["p99_ms"] - m_sel["p99_ms"]) / max(m_full["p99_ms"], 1e-9) * 100.0),
             "speedup_selective_vs_full": float(m_full["mean_ms"] / max(m_sel["mean_ms"], 1e-9)),
             "latency_reduction_interval_vs_full_mean_pct": float(
                 (m_full["mean_ms"] - m_int["mean_ms"]) / max(m_full["mean_ms"], 1e-9) * 100.0),
             "latency_reduction_interval_vs_full_p95_pct": float(
                 (m_full["p95_ms"] - m_int["p95_ms"]) / max(m_full["p95_ms"], 1e-9) * 100.0),
+            "latency_reduction_interval_vs_full_p99_pct": float(
+                (m_full["p99_ms"] - m_int["p99_ms"]) / max(m_full["p99_ms"], 1e-9) * 100.0),
             "latency_reduction_interval_vs_selective_mean_pct": float(
                 (m_sel["mean_ms"] - m_int["mean_ms"]) / max(m_sel["mean_ms"], 1e-9) * 100.0),
             "speedup_interval_vs_full": float(m_full["mean_ms"] / max(m_int["mean_ms"], 1e-9)),
