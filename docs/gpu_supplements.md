@@ -1,5 +1,8 @@
 # GPU Supplementary Experiments Runbook
 
+> Executed results (2026-12-31, RTX 3090), including FP32 vs FP16 latency and Francesco/Vincent
+> threshold sweeps: see [`docs/gpu_supplement_results.md`](gpu_supplement_results.md).
+
 This runbook documents the supplementary experiments that require local datasets, pretrained
 checkpoints, or a CUDA GPU (and therefore cannot be executed in CPU-only CI). All outputs are
 written under `runs/gpu_supplements/` and never overwrite frozen benchmark files in `results/`.

@@ -277,6 +277,7 @@ def mine_cases(
 
 def render_anonymized_cases(manifest: dict, out_path: Path) -> None:
     """Render an anonymized coordinate-based figure from real predicted/GT boxes."""
+    import textwrap
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -327,7 +328,9 @@ def render_anonymized_cases(manifest: dict, out_path: Path) -> None:
                         bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=color, alpha=0.9))
 
         cat = case["category"]
-        ax.set_title(f"{titles.get(cat, cat)} · {case['file_name']}", fontsize=8.5, fontweight="bold", color="#0F172A")
+        title = f"{titles.get(cat, cat)} · {case['file_name']}"
+        title = textwrap.fill(title, width=34)
+        ax.set_title(title, fontsize=8.0, fontweight="bold", color="#0F172A", pad=6)
         ax.tick_params(labelsize=6.5)
 
     for ax in axes_flat[len(cases):]:
@@ -335,9 +338,9 @@ def render_anonymized_cases(manifest: dict, out_path: Path) -> None:
 
     fig.suptitle(
         "Anonymized Geometry Redraw from Real Predictions & Ground-Truth Coordinates (No Raw Photos)",
-        fontsize=10, fontweight="bold", color="#1E293B", y=0.99,
+        fontsize=10, fontweight="bold", color="#1E293B", y=0.995,
     )
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.tight_layout(rect=[0, 0, 1, 0.95], h_pad=2.0, w_pad=1.2)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200)
     plt.close(fig)
